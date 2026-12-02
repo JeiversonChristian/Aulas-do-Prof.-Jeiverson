@@ -1,0 +1,1077 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head><script src="https://myhub.ia.br/canvas-vendor/tailwind.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resolução OBMEP Nível 2 Animada - Questão 5</title>
+    <style>
+        /* Base e Reset - Paleta Rosa/Vinho Nível 2 + Tipografia Ampliada para Celular (YouTube) */
+        body { 
+            margin: 0; 
+            background-color: #1a0b14; 
+            color: #fdf2f8; 
+            font-family: system-ui, -apple-system, sans-serif; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            min-height: 100vh; 
+            overflow: hidden; 
+        }
+
+        /* Ferramentas do Professor */
+        :root { --pen-color: #f43f5e; --pen-bg: #4c0519; }
+        .top-bar { position: fixed; top: 1rem; left: 1rem; display: flex; gap: 0.6rem; z-index: 200; }
+        .tool-group { position: relative; }
+        .top-btn { background: #2e1222; color: #f9a8d4; border: 1px solid #592242; padding: 0.5rem 0.9rem; border-radius: 0.5rem; cursor: pointer; transition: all 0.2s; font-size: 0.95rem; display: flex; align-items: center; justify-content: center; gap: 0.4rem; text-decoration: none; font-family: inherit; }
+        .top-btn:hover { background: #451a33; color: #fff; }
+        .top-btn.active-pen { background: var(--pen-bg); border-color: var(--pen-color); color: var(--pen-color); box-shadow: 0 0 12px var(--pen-color); }
+        .top-btn.active-eraser { background: #451a03; border-color: #fbbf24; color: #fbbf24; box-shadow: 0 0 12px rgba(251, 191, 36, 0.4); }
+        
+        .tool-menu { position: absolute; top: calc(100% + 0.5rem); left: 0; background: #2e1222; border: 1px solid #592242; border-radius: 0.5rem; padding: 0.75rem; display: flex; flex-direction: column; gap: 0.75rem; box-shadow: 0 4px 6px rgba(0,0,0,0.3); opacity: 1; transition: opacity 0.2s; pointer-events: auto; min-width: 140px; }
+        .tool-menu.hidden { opacity: 0; pointer-events: none; }
+        .menu-row { display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; color: #fbcfe8; }
+        .color-btn { width: 24px; height: 24px; border-radius: 50%; cursor: pointer; border: 2px solid transparent; transition: transform 0.2s; }
+        .color-btn:hover { transform: scale(1.1); }
+        .color-btn.active { border-color: #fff; box-shadow: 0 0 8px currentColor; }
+        input[type="range"] { flex: 1; width: 100%; cursor: pointer; }
+
+        .webcam-box { position: fixed; top: 16px; left: calc(100vw - 176px); width: 160px; height: 120px; min-width: 100px; min-height: 80px; background: rgba(26, 11, 20, 0.45); border: 2px dashed #833260; border-radius: 0.75rem; display: flex; align-items: center; justify-content: center; color: #d68cb8; font-size: 0.9rem; z-index: 100; backdrop-filter: blur(4px); user-select: none; touch-action: none; }
+        
+        .resize-handle { position: absolute; width: 14px; height: 14px; background: #833260; border: 2px solid #fbcfe8; border-radius: 50%; z-index: 10; transition: transform 0.2s; }
+        .resize-handle:hover { transform: scale(1.3); background: #ec4899; }
+        .resize-handle.nw { top: -7px; left: -7px; cursor: nwse-resize; }
+        .resize-handle.ne { top: -7px; right: -7px; cursor: nesw-resize; }
+        .resize-handle.sw { bottom: -7px; left: -7px; cursor: nesw-resize; }
+        .resize-handle.se { bottom: -7px; right: -7px; cursor: nwse-resize; }
+        
+        #draw-canvas { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 150; }
+        
+        /* Layout Principal Ampliado para Leitura Confortável no Celular */
+        .container { 
+            background: #2b1120; 
+            padding: 1.35rem 2.1rem; 
+            border-radius: 1rem; 
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.65); 
+            max-width: 1180px; 
+            width: 95%; 
+            border: 1px solid #592242; 
+            position: relative; 
+            display: flex;
+            flex-direction: column;
+        }
+        
+        /* Cabeçalho */
+        .header { text-align: center; margin-bottom: 0.8rem; border-bottom: 2px solid #ec4899; padding-bottom: 0.55rem; }
+        .header h1 { margin: 0; font-size: 1.65rem; color: #f472b6; letter-spacing: 1px; text-transform: uppercase; }
+        
+        /* Questão com Fonte Maior e Ilustração Ampliada */
+        .question-box { 
+            background: #1a0b14; 
+            padding: 0.9rem 1.3rem; 
+            border-left: 5px solid #f472b6; 
+            border-radius: 0.6rem; 
+            margin-bottom: 0.85rem; 
+            font-size: 1.2rem; 
+            line-height: 1.45; 
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1.4rem;
+        }
+        .question-svg-mini {
+            flex-shrink: 0;
+            background: #ffffff;
+            border: 2.5px solid #f472b6;
+            border-radius: 0.6rem;
+            padding: 0.35rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.35);
+        }
+
+        /* Opções de Resposta Ampliadas */
+        .options-container {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 1.2rem;
+            margin-bottom: 0.85rem;
+            background: #1a0b14;
+            padding: 0.65rem 1rem;
+            border-left: 5px solid #ec4899;
+            border-radius: 0.6rem;
+            font-size: 1.28rem;
+            font-weight: 500;
+        }
+        .opt {
+            padding: 0.4rem 1.3rem;
+            border-radius: 0.5rem;
+            background: #2b1120;
+            color: #f9a8d4;
+            border: 1.5px solid #592242;
+            transition: all 0.5s ease;
+        }
+        .opt.correct {
+            background: #166534;
+            color: #fff;
+            border-color: #22c55e;
+            transform: scale(1.12);
+            box-shadow: 0 0 18px rgba(34,197,94,0.5);
+            font-weight: bold;
+        }
+
+        /* Área da Animação Ampliada */
+        .presentation-area {
+            background: #3d182e;
+            border-radius: 0.85rem;
+            border: 1px solid #6b2a50;
+            padding: 1.2rem 1.8rem;
+            min-height: 365px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: inset 0 4px 8px rgba(0,0,0,0.35);
+        }
+
+        .explanation {
+            text-align: center;
+            font-size: 1.42rem;
+            font-weight: 500;
+            color: #fbcfe8;
+            margin-bottom: 1rem;
+            min-height: 3.4rem;
+            line-height: 1.35;
+            transition: opacity 0.3s ease;
+        }
+
+        .board {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            font-size: 2.2rem;
+            font-family: system-ui, -apple-system, sans-serif;
+        }
+
+        /* Estruturas Dinâmicas */
+        .row { display: flex; align-items: center; justify-content: center; gap: 0; }
+        .board-split { display: flex; align-items: center; justify-content: center; gap: 2.8rem; width: 100%; flex-wrap: wrap; }
+        
+        .geo-card {
+            background: rgba(255, 255, 255, 0.96);
+            border: 3px solid #f472b6;
+            border-radius: 0.9rem;
+            padding: 0.5rem 0.7rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.45);
+        }
+
+        .counter-panel {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: rgba(26, 11, 20, 0.65);
+            border: 2px solid #752d57;
+            border-radius: 0.9rem;
+            padding: 1.2rem 2rem;
+            min-width: 240px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.35);
+        }
+        .counter-label {
+            font-size: 1.15rem;
+            color: #f9a8d4;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            margin-bottom: 0.4rem;
+            font-weight: 600;
+        }
+        .counter-value {
+            font-size: 3.8rem;
+            font-weight: 800;
+            color: #22c55e;
+            line-height: 1.05;
+            text-shadow: 0 0 18px rgba(34, 197, 94, 0.45);
+        }
+        .counter-sub {
+            font-size: 1.35rem;
+            color: #fde047;
+            margin-top: 0.5rem;
+            font-weight: 700;
+        }
+
+        .anim { 
+            display: inline-block; 
+            white-space: nowrap; 
+            will-change: transform, opacity;
+        }
+        
+        /* Barra de Progresso */
+        .progress {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 9px;
+            margin-top: 0.9rem;
+        }
+        .dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #592242;
+            transition: background 0.3s, transform 0.3s;
+        }
+        .dot.active {
+            background: #ec4899;
+            transform: scale(1.35);
+            box-shadow: 0 0 8px rgba(236, 72, 153, 0.7);
+        }
+
+        /* Confetti */
+        .confetti { position: absolute; width: 12px; height: 12px; background-color: #f00; opacity: 0; z-index: 50;}
+        @keyframes fall {
+            0% { transform: translateY(-100px) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+        }
+
+        /* Animações SVG para Adesivos, Dobras e Setas */
+        @keyframes popSticker {
+            0% { opacity: 0; transform: scale(0.2); }
+            70% { opacity: 1; transform: scale(1.25); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+        .sticker-pop {
+            transform-box: fill-box;
+            transform-origin: center;
+            animation: popSticker 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% { opacity: 1; filter: drop-shadow(0 0 6px #22c55e); }
+            50% { opacity: 0.65; filter: drop-shadow(0 0 2px #22c55e); }
+        }
+        .glow-green {
+            animation: pulseGlow 1.1s ease-in-out infinite;
+        }
+
+        @keyframes pulseRed {
+            0%, 100% { opacity: 1; filter: drop-shadow(0 0 7px #ef4444); transform: scale(1.06); }
+            50% { opacity: 0.55; filter: none; transform: scale(0.96); }
+        }
+        .pulse-red {
+            transform-box: fill-box;
+            transform-origin: center;
+            animation: pulseRed 0.95s ease-in-out infinite;
+        }
+
+        @keyframes unfoldRight {
+            0% { opacity: 0; transform: scaleX(0.05); }
+            100% { opacity: 1; transform: scaleX(1); }
+        }
+        .unfold-right {
+            transform-origin: 185px 150px;
+            animation: unfoldRight 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        @keyframes unfoldDown {
+            0% { opacity: 0; transform: scaleY(0.05); }
+            100% { opacity: 1; transform: scaleY(1); }
+        }
+        .unfold-down {
+            transform-origin: 185px 150px;
+            animation: unfoldDown 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        @keyframes floatArrow {
+            0%, 100% { transform: translate(0, 0); }
+            50% { transform: translate(4px, 4px); }
+        }
+        .arrow-anim {
+            animation: floatArrow 1s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Controles Topo -->
+    <div class="top-bar">
+        <a href="../../../index.html" class="top-btn" title="Ir para a Página Inicial">🏠 Página Inicial</a>
+        <a href="#" onclick="history.back(); return false;" class="top-btn" title="Página Anterior">⬅️ Voltar</a>
+
+        <div class="tool-group">
+            <button id="btn-pen" class="top-btn" title="Ativar/Desativar Caneta">🖌️ Caneta</button>
+            <div id="pen-menu" class="tool-menu hidden">
+                <div class="menu-row">
+                    <span class="color-btn active" data-color="#f43f5e" style="background:#f43f5e" title="Vermelho Laser"></span>
+                    <span class="color-btn" data-color="#22c55e" style="background:#22c55e" title="Verde Laser"></span>
+                </div>
+                <div class="menu-row">
+                    <label>Tamanho:</label>
+                    <input type="range" id="pen-size" min="1" max="15" value="4">
+                </div>
+            </div>
+        </div>
+        <div class="tool-group">
+            <button id="btn-eraser" class="top-btn" title="Ativar/Desativar Borracha">🧽 Borracha</button>
+            <div id="eraser-menu" class="tool-menu hidden">
+                <div class="menu-row">
+                    <label>Tamanho:</label>
+                    <input type="range" id="eraser-size" min="10" max="100" value="40">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Espaço da Câmera (Webcam) -->
+    <div id="webcam" class="webcam-box">
+        <span>📹 Espaço da Câmera</span>
+        <div class="resize-handle nw"></div>
+        <div class="resize-handle ne"></div>
+        <div class="resize-handle sw"></div>
+        <div class="resize-handle se"></div>
+    </div>
+
+    <!-- Lousa de Desenho Interativa -->
+    <canvas id="draw-canvas"></canvas>
+
+    <div class="container">
+        <div class="header">
+            <h1>Aula Prática — OBMEP (Nível 2)</h1>
+        </div>
+
+        <div class="question-box">
+            <div>
+                <strong>Questão 5:</strong> Darlene colou 36 adesivos redondos e pretos, de três tamanhos diferentes (pequenos, médios e grandes), nos centros dos quadradinhos de um quadriculado 6 × 6 desenhado em um papel transparente. Depois de colar, Darlene dobrou o papel duas vezes sobrepondo exatamente as partes dobradas. A figura mostra como ficou o papel dobrado. Qual é o maior número de adesivos de tamanho médio que Darlene pode ter colado?
+            </div>
+            <!-- Miniatura fiel à figura 3x3 do enunciado -->
+            <div class="question-svg-mini" title="Papel dobrado (enunciado)">
+                <svg width="114" height="114" viewBox="0 0 120 120">
+                    <rect x="6" y="6" width="108" height="108" fill="#fff" stroke="#334155" stroke-width="2"/>
+                    <line x1="42" y1="6" x2="42" y2="114" stroke="#64748b" stroke-width="1.4" stroke-dasharray="3 3"/>
+                    <line x1="78" y1="6" x2="78" y2="114" stroke="#64748b" stroke-width="1.4" stroke-dasharray="3 3"/>
+                    <line x1="6" y1="42" x2="114" y2="42" stroke="#64748b" stroke-width="1.4" stroke-dasharray="3 3"/>
+                    <line x1="6" y1="78" x2="114" y2="78" stroke="#64748b" stroke-width="1.4" stroke-dasharray="3 3"/>
+                    <!-- Linha 1: P, M, G -->
+                    <circle cx="24" cy="24" r="4.5" fill="#18181b"/>
+                    <circle cx="60" cy="24" r="9.5" fill="#18181b"/>
+                    <circle cx="96" cy="24" r="14.5" fill="#18181b"/>
+                    <!-- Linha 2: M, G, P -->
+                    <circle cx="24" cy="60" r="9.5" fill="#18181b"/>
+                    <circle cx="60" cy="60" r="14.5" fill="#18181b"/>
+                    <circle cx="96" cy="60" r="4.5" fill="#18181b"/>
+                    <!-- Linha 3: G, P, M -->
+                    <circle cx="24" cy="96" r="14.5" fill="#18181b"/>
+                    <circle cx="60" cy="96" r="4.5" fill="#18181b"/>
+                    <circle cx="96" cy="96" r="9.5" fill="#18181b"/>
+                </svg>
+            </div>
+        </div>
+
+        <div class="options-container" id="options-box">
+            <div id="optA" class="opt">(A) 3</div>
+            <div id="optB" class="opt">(B) 8</div>
+            <div id="optC" class="opt">(C) 16</div>
+            <div id="optD" class="opt">(D) 21</div>
+            <div id="optE" class="opt">(E) 30</div>
+        </div>
+
+        <div class="presentation-area">
+            <div class="explanation" id="explanation">Iniciando...</div>
+            <div class="board" id="board">
+                <!-- Elementos dinâmicos entram aqui via JS -->
+            </div>
+        </div>
+
+        <div class="progress" id="progress-bar"></div>
+    </div>
+
+    <script>
+        // --- SISTEMA DE LOUSA (CANVAS) ---
+        const canvas = document.getElementById('draw-canvas');
+        const ctx = canvas.getContext('2d');
+        const btnPen = document.getElementById('btn-pen');
+        const btnEraser = document.getElementById('btn-eraser');
+        
+        const penMenu = document.getElementById('pen-menu');
+        const eraserMenu = document.getElementById('eraser-menu');
+        const colorBtns = document.querySelectorAll('.color-btn');
+        const penSizeInput = document.getElementById('pen-size');
+        const eraserSizeInput = document.getElementById('eraser-size');
+        
+        let currentTool = 'none';
+        let penColor = '#f43f5e';
+        let penSize = 4;
+        let eraserSize = 40;
+        let isDrawing = false;
+        let lastX = 0;
+        let lastY = 0;
+        
+        colorBtns.forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                colorBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                penColor = btn.dataset.color;
+                setupCanvasCtx();
+                updateCursor();
+            });
+        });
+
+        penSizeInput.addEventListener('input', (e) => { penSize = e.target.value; setupCanvasCtx(); });
+        eraserSizeInput.addEventListener('input', (e) => { eraserSize = e.target.value; setupCanvasCtx(); });
+
+        function updateCursor() {
+            if (currentTool === 'pen') {
+                const colorHex = penColor.replace('#', '%23');
+                const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="${colorHex}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"></path></svg>`;
+                document.body.style.cursor = `url('data:image/svg+xml;utf8,${svg}') 2 22, crosshair`;
+            } else if (currentTool === 'eraser') {
+                const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="%23fbbf24" stroke="%23451a03" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20H7L2 15l9-9 9 9-5 5z"></path><path d="M11 6l9 9"></path></svg>`;
+                document.body.style.cursor = `url('data:image/svg+xml;utf8,${svg}') 2 22, crosshair`;
+            } else {
+                document.body.style.cursor = 'default';
+            }
+        }
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            setupCanvasCtx();
+        }
+        
+        function setupCanvasCtx() {
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            if (currentTool === 'eraser') {
+                ctx.globalCompositeOperation = 'destination-out';
+                ctx.lineWidth = eraserSize;
+                ctx.shadowBlur = 0;
+            } else {
+                ctx.globalCompositeOperation = 'source-over';
+                ctx.strokeStyle = penColor;
+                ctx.shadowColor = penColor;
+                ctx.lineWidth = penSize;
+                ctx.shadowBlur = 6;
+            }
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        function toggleTool(tool) {
+            if (currentTool === tool) currentTool = 'none';
+            else currentTool = tool;
+            
+            btnPen.classList.remove('active-pen');
+            btnEraser.classList.remove('active-eraser');
+            penMenu.classList.add('hidden');
+            eraserMenu.classList.add('hidden');
+            
+            if (currentTool === 'pen') {
+                btnPen.classList.add('active-pen');
+                penMenu.classList.remove('hidden');
+                canvas.style.pointerEvents = 'auto';
+                ctx.globalCompositeOperation = 'source-over';
+                setupCanvasCtx();
+            } else if (currentTool === 'eraser') {
+                btnEraser.classList.add('active-eraser');
+                eraserMenu.classList.remove('hidden');
+                canvas.style.pointerEvents = 'auto';
+                ctx.globalCompositeOperation = 'destination-out';
+                setupCanvasCtx();
+            } else {
+                canvas.style.pointerEvents = 'none';
+            }
+            updateCursor();
+        }
+
+        btnPen.addEventListener('click', () => toggleTool('pen'));
+        btnEraser.addEventListener('click', () => toggleTool('eraser'));
+
+        function startDrawing(e) {
+            if (currentTool === 'none') return;
+            isDrawing = true;
+            const pos = getPos(e);
+            lastX = pos.x;
+            lastY = pos.y;
+        }
+
+        function draw(e) {
+            if (!isDrawing || currentTool === 'none') return;
+            e.preventDefault(); 
+            const pos = getPos(e);
+            ctx.beginPath();
+            ctx.moveTo(lastX, lastY);
+            ctx.lineTo(pos.x, pos.y);
+            ctx.stroke();
+            lastX = pos.x;
+            lastY = pos.y;
+        }
+
+        function stopDrawing() { isDrawing = false; }
+
+        function getPos(e) {
+            if (e.touches && e.touches.length > 0) return { x: e.touches[0].clientX, y: e.touches[0].clientY };
+            return { x: e.clientX, y: e.clientY };
+        }
+
+        canvas.addEventListener('mousedown', startDrawing);
+        canvas.addEventListener('mousemove', draw);
+        canvas.addEventListener('mouseup', stopDrawing);
+        canvas.addEventListener('mouseout', stopDrawing);
+        canvas.addEventListener('touchstart', startDrawing, {passive: false});
+        canvas.addEventListener('touchmove', draw, {passive: false});
+        canvas.addEventListener('touchend', stopDrawing);
+
+        // --- SISTEMA DE REDIMENSIONAMENTO DA WEBCAM ---
+        const webcam = document.getElementById('webcam');
+        const handles = document.querySelectorAll('.resize-handle');
+        let isResizing = false;
+        let activeHandle = null;
+        let startW, startH, startX, startY, startMouseX, startMouseY;
+
+        handles.forEach(handle => {
+            handle.addEventListener('mousedown', initResize);
+            handle.addEventListener('touchstart', initResize, {passive: false});
+        });
+
+        function initResize(e) {
+            let evt = e;
+            if (e.type === 'touchstart') {
+                e.preventDefault();
+                evt = e.touches[0];
+            }
+            isResizing = true;
+            activeHandle = e.target;
+            const rect = webcam.getBoundingClientRect();
+            startW = rect.width;
+            startH = rect.height;
+            startX = rect.left;
+            startY = rect.top;
+            startMouseX = evt.clientX;
+            startMouseY = evt.clientY;
+            
+            document.addEventListener('mousemove', resizeWebcam);
+            document.addEventListener('mouseup', stopResize);
+            document.addEventListener('touchmove', handleTouchResize, {passive: false});
+            document.addEventListener('touchend', stopResize);
+        }
+        
+        function handleTouchResize(e) { e.preventDefault(); resizeWebcam(e.touches[0]); }
+
+        function resizeWebcam(e) {
+            if (!isResizing) return;
+            const dx = e.clientX - startMouseX;
+            const dy = e.clientY - startMouseY;
+            const handleClass = activeHandle.className;
+            let newW = startW; let newH = startH; let newX = startX; let newY = startY;
+
+            if (handleClass.includes('se')) { newW = startW + dx; newH = startH + dy; } 
+            else if (handleClass.includes('sw')) { newW = startW - dx; newH = startH + dy; newX = startX + dx; } 
+            else if (handleClass.includes('ne')) { newW = startW + dx; newH = startH - dy; newY = startY + dy; } 
+            else if (handleClass.includes('nw')) { newW = startW - dx; newH = startH - dy; newX = startX + dx; newY = startY + dy; }
+
+            if (newW >= 100) { webcam.style.width = newW + 'px'; webcam.style.left = newX + 'px'; }
+            if (newH >= 80) { webcam.style.height = newH + 'px'; webcam.style.top = newY + 'px'; }
+        }
+
+        function stopResize() {
+            isResizing = false;
+            document.removeEventListener('mousemove', resizeWebcam);
+            document.removeEventListener('mouseup', stopResize);
+            document.removeEventListener('touchmove', handleTouchResize);
+            document.removeEventListener('touchend', stopResize);
+        }
+
+        function clearCanvas() { ctx.clearRect(0, 0, canvas.width, canvas.height); }
+
+        // --- GERADOR DO QUADRICULADO 6x6 EM SVG (Fiel aos 10 quadros do professor) ---
+        function makeGridSVG(stage) {
+            // Célula = 40px. Origem da grade 6x6: x0 = 65, y0 = 30.
+            // Quadrante TL (3x3): x: 65..185, y: 30..150
+            // Quadrante TR (3x3): x: 185..305, y: 30..150
+            // Quadrante BL (3x3): x: 65..185, y: 150..270
+            // Quadrante BR (3x3): x: 185..305, y: 150..270
+            const S = 40;
+            const x0 = 65;
+            const y0 = 30;
+            const cx = (c) => x0 + c * S + S / 2;
+            const cy = (r) => y0 + r * S + S / 2;
+
+            const rSmall = 5;
+            const rMed = 11.5;
+            const rLarge = 16.5;
+
+            let svg = `
+                <defs>
+                    <marker id="red-arrow" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto">
+                        <path d="M0,0.5 L0,6.5 L6.5,3.5 z" fill="#dc2626" />
+                    </marker>
+                </defs>
+            `;
+
+            // Desenha os quadrantes desdobrados (azul, como no desenho do professor)
+            const drawQuadrantGrid = (qCol, qRow, extraCls = '') => {
+                const qx = x0 + qCol * 3 * S;
+                const qy = y0 + qRow * 3 * S;
+                const W = 3 * S;
+                return `
+                    <g class="${extraCls}">
+                        <rect x="${qx}" y="${qy}" width="${W}" height="${W}" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2.6"/>
+                        <line x1="${qx + S}" y1="${qy}" x2="${qx + S}" y2="${qy + W}" stroke="#2563eb" stroke-width="1.6"/>
+                        <line x1="${qx + 2*S}" y1="${qy}" x2="${qx + 2*S}" y2="${qy + W}" stroke="#2563eb" stroke-width="1.6"/>
+                        <line x1="${qx}" y1="${qy + S}" x2="${qx + W}" y2="${qy + S}" stroke="#2563eb" stroke-width="1.6"/>
+                        <line x1="${qx}" y1="${qy + 2*S}" x2="${qx + W}" y2="${qy + 2*S}" stroke="#2563eb" stroke-width="1.6"/>
+                    </g>
+                `;
+            };
+
+            // Controle do viewBox para centralizar bem em cada tamanho de papel (3x3, 3x6, 6x6)
+            let viewBox = "0 0 370 290";
+            let widthPx = 365;
+            let heightPx = 285;
+
+            if (stage <= 2) {
+                // Apenas o 3x3 bem ampliado e centralizado
+                viewBox = "45 10 160 160";
+                widthPx = 265;
+                heightPx = 265;
+            } else if (stage === 3 || stage === 4) {
+                // 3x6 ampliado e centralizado
+                viewBox = "45 0 280 175";
+                widthPx = 385;
+                heightPx = 240;
+            }
+
+            // 1. Quadrantes azuis (desdobrados)
+            if (stage >= 3) {
+                svg += drawQuadrantGrid(1, 0, stage === 3 ? 'unfold-right' : '');
+            }
+            if (stage >= 5) {
+                svg += drawQuadrantGrid(0, 1, stage === 5 ? 'unfold-down' : '');
+                svg += drawQuadrantGrid(1, 1, stage === 5 ? 'unfold-down' : '');
+            }
+
+            // 2. Quadrante original TL (3x3 dobrado)
+            svg += `
+                <rect x="${x0}" y="${y0}" width="${3*S}" height="${3*S}" fill="#ffffff" stroke="#334155" stroke-width="2.6"/>
+                <line x1="${x0 + S}" y1="${y0}" x2="${x0 + S}" y2="${y0 + 3*S}" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4 3"/>
+                <line x1="${x0 + 2*S}" y1="${y0}" x2="${x0 + 2*S}" y2="${y0 + 3*S}" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4 3"/>
+                <line x1="${x0}" y1="${y0 + S}" x2="${x0 + 3*S}" y2="${y0 + S}" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4 3"/>
+                <line x1="${x0}" y1="${y0 + 2*S}" x2="${x0 + 3*S}" y2="${y0 + 2*S}" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4 3"/>
+            `;
+
+            // 3. Adesivos originais no quadrante TL
+            // Pequenos: (0,0), (1,2), (2,1)
+            const smallsTL = [[0,0], [1,2], [2,1]];
+            smallsTL.forEach(([r, c]) => {
+                svg += `<circle cx="${cx(c)}" cy="${cy(r)}" r="${rSmall}" fill="#18181b"/>`;
+            });
+
+            // Grandes: (0,2), (1,1), (2,0)
+            const largesTL = [[0,2], [1,1], [2,0]];
+            largesTL.forEach(([r, c]) => {
+                svg += `<circle cx="${cx(c)}" cy="${cy(r)}" r="${rLarge}" fill="#18181b"/>`;
+            });
+
+            // Médios no TL: (0,1), (1,0), (2,2)
+            const medsTL = [[0,1], [1,0], [2,2]];
+            medsTL.forEach(([r, c]) => {
+                if (stage === 1) {
+                    svg += `<circle cx="${cx(c)}" cy="${cy(r)}" r="${rMed}" fill="#18181b"/>`;
+                } else {
+                    const cls = (stage === 2) ? 'sticker-pop glow-green' : '';
+                    svg += `<circle class="${cls}" cx="${cx(c)}" cy="${cy(r)}" r="${rMed}" fill="#16a34a" stroke="#14532d" stroke-width="1.5"/>`;
+                }
+            });
+
+            // 4. Seta de desdobramento para a direita (Quadro 3)
+            if (stage === 3) {
+                svg += `
+                    <path class="arrow-anim" d="M 155,24 Q 185,4 218,22" fill="none" stroke="#dc2626" stroke-width="3.5" stroke-linecap="round" marker-end="url(#red-arrow)"/>
+                `;
+            }
+
+            // 5. Médios espelhados no TR (Quadro 4 em diante): (0,4), (1,5), (2,3)
+            if (stage >= 4) {
+                const medsTR = [[0,4], [1,5], [2,3]];
+                const cls = (stage === 4) ? 'sticker-pop glow-green' : '';
+                medsTR.forEach(([r, c]) => {
+                    svg += `<circle class="${cls}" cx="${cx(c)}" cy="${cy(r)}" r="${rMed}" fill="#16a34a" stroke="#14532d" stroke-width="1.5"/>`;
+                });
+            }
+
+            // 6. Setas de desdobramento para baixo (Quadro 5)
+            if (stage === 5) {
+                svg += `
+                    <path class="arrow-anim" d="M 55,115 Q 32,150 52,186" fill="none" stroke="#dc2626" stroke-width="3.5" stroke-linecap="round" marker-end="url(#red-arrow)"/>
+                    <path class="arrow-anim" d="M 315,115 Q 338,150 318,186" fill="none" stroke="#dc2626" stroke-width="3.5" stroke-linecap="round" marker-end="url(#red-arrow)"/>
+                `;
+            }
+
+            // 7. Médios espelhados na metade inferior BL e BR (Quadro 6 em diante)
+            if (stage >= 6) {
+                const medsBottom = [[3,2], [4,0], [5,1], [3,3], [4,5], [5,4]];
+                const cls = (stage === 6) ? 'sticker-pop glow-green' : '';
+                medsBottom.forEach(([r, c]) => {
+                    svg += `<circle class="${cls}" cx="${cx(c)}" cy="${cy(r)}" r="${rMed}" fill="#16a34a" stroke="#14532d" stroke-width="1.5"/>`;
+                });
+            }
+
+            // 8. Médios escondidos atrás dos 3 grandes no TL (Quadros 7 e 8)
+            if (stage === 7 || stage === 8) {
+                const cls = (stage === 7) ? 'sticker-pop pulse-red' : '';
+                largesTL.forEach(([r, c]) => {
+                    svg += `<circle class="${cls}" cx="${cx(c)}" cy="${cy(r)}" r="${rMed - 1.5}" fill="#16a34a" stroke="#ef4444" stroke-width="3"/>`;
+                });
+            }
+
+            // 9. Setinhas vermelhas saindo dos grandes (Quadro 8)
+            if (stage === 8) {
+                largesTL.forEach(([r, c]) => {
+                    const x = cx(c);
+                    const y = cy(r);
+                    svg += `
+                        <line class="pulse-red" x1="${x + 6}" y1="${y}" x2="${x + 26}" y2="${y}" stroke="#dc2626" stroke-width="3" marker-end="url(#red-arrow)"/>
+                        <line class="pulse-red" x1="${x}" y1="${y + 6}" x2="${x}" y2="${y + 26}" stroke="#dc2626" stroke-width="3" marker-end="url(#red-arrow)"/>
+                    `;
+                });
+            }
+
+            // 10. Os 9 novos médios escondidos revelados nos outros 3 quadrantes (Quadros 9 e 10)
+            if (stage >= 9) {
+                const hiddenMeds = [
+                    // TR (espelho horizontal de (0,2), (1,1), (2,0))
+                    [0,3], [1,4], [2,5],
+                    // BL (espelho vertical de (0,2), (1,1), (2,0))
+                    [3,0], [4,1], [5,2],
+                    // BR (espelho de TR e BL)
+                    [3,5], [4,4], [5,3]
+                ];
+                hiddenMeds.forEach(([r, c]) => {
+                    if (stage === 9) {
+                        svg += `<circle class="sticker-pop pulse-red" cx="${cx(c)}" cy="${cy(r)}" r="${rMed}" fill="#16a34a" stroke="#ef4444" stroke-width="3"/>`;
+                    } else {
+                        svg += `<circle class="glow-green" cx="${cx(c)}" cy="${cy(r)}" r="${rMed}" fill="#16a34a" stroke="#14532d" stroke-width="1.5"/>`;
+                    }
+                });
+            }
+
+            // 11. Rótulos "+3" ao redor do quadriculado no Quadro 9
+            if (stage === 9) {
+                svg += `
+                    <text class="sticker-pop" x="336" y="102" text-anchor="middle" fill="#16a34a" stroke="#dc2626" stroke-width="1" font-family="system-ui, sans-serif" font-size="25" font-weight="900">+3</text>
+                    <text class="sticker-pop" x="32" y="218" text-anchor="middle" fill="#16a34a" stroke="#dc2626" stroke-width="1" font-family="system-ui, sans-serif" font-size="25" font-weight="900">+3</text>
+                    <text class="sticker-pop" x="336" y="218" text-anchor="middle" fill="#16a34a" stroke="#dc2626" stroke-width="1" font-family="system-ui, sans-serif" font-size="25" font-weight="900">+3</text>
+                `;
+            }
+
+            return `<div id="geo-box" class="anim geo-card"><svg width="${widthPx}" height="${heightPx}" viewBox="${viewBox}">${svg}</svg></div>`;
+        }
+
+        // --- FLUXO DE DADOS: 10 QUADROS DA SOLUÇÃO + TELA INICIAL (QUESTÃO 5 - OBMEP NÍVEL 2) ---
+        const stepsData = [
+            { // 0: Tela Inicial
+                text: "Pronto para começar? Use as setas do teclado (➔) para avançar os passos da resolução.",
+                html: `<div class="row" style="height: 100%; display: flex; align-items: center;">
+                        <span class="anim" style="font-size: 5.5rem; color: #ec4899; filter: drop-shadow(0 0 15px rgba(236,72,153,0.5));">▶</span>
+                      </div>`
+            },
+            { // 1 (Quadro 1): Figura inicial dobrada 3x3
+                text: "Começamos observando o papel transparente dobrado duas vezes em um quadriculado 3×3. Queremos o maior número possível de adesivos médios no papel inteiro (6×6).",
+                html: `<div class="board-split">
+                        ${makeGridSVG(1)}
+                        <div class="counter-panel">
+                            <span class="counter-label">Adesivos Médios</span>
+                            <span id="cnt_val" class="anim counter-value" style="color:#f472b6;">?</span>
+                            <span class="counter-sub" style="color:#fbcfe8; font-size:1.15rem;">Papel dobrado (3×3)</span>
+                        </div>
+                      </div>`
+            },
+            { // 2 (Quadro 2): Destacar os 3 adesivos médios visíveis em verde
+                text: "Primeiro, destacamos em verde os 3 adesivos de tamanho médio que já aparecem visíveis nesta camada do papel dobrado:",
+                html: `<div class="board-split">
+                        ${makeGridSVG(2)}
+                        <div class="counter-panel">
+                            <span class="counter-label">Adesivos Médios</span>
+                            <span id="cnt_val" class="anim counter-value">3</span>
+                            <span class="counter-sub">3 visíveis na frente</span>
+                        </div>
+                      </div>`
+            },
+            { // 3 (Quadro 3): Preparação do 1º desdobramento para a direita
+                text: "Agora vamos desdobrar o papel uma vez para a direita! Como o papel é transparente, atrás de cada adesivo médio pode haver outro adesivo médio.",
+                html: `<div class="board-split">
+                        ${makeGridSVG(3)}
+                        <div class="counter-panel">
+                            <span class="counter-label">Adesivos Médios</span>
+                            <span id="cnt_val" class="anim counter-value">3</span>
+                            <span class="counter-sub">Desdobrando à direita ➔</span>
+                        </div>
+                      </div>`
+            },
+            { // 4 (Quadro 4): Espelhar os 3 médios para a direita -> Total 6
+                text: "Espelhando os 3 adesivos médios para a metade da direita, dobramos a quantidade: agora já temos 6 adesivos médios!",
+                html: `<div class="board-split">
+                        ${makeGridSVG(4)}
+                        <div class="counter-panel">
+                            <span class="counter-label">Adesivos Médios</span>
+                            <span id="cnt_val" class="anim counter-value">6</span>
+                            <span class="counter-sub">3 + 3 = 6 médios</span>
+                        </div>
+                      </div>`
+            },
+            { // 5 (Quadro 5): Preparação do 2º desdobramento para baixo
+                text: "Em seguida, fazemos o segundo desdobramento, abrindo o papel para baixo até revelar todo o quadriculado 6×6:",
+                html: `<div class="board-split">
+                        ${makeGridSVG(5)}
+                        <div class="counter-panel">
+                            <span class="counter-label">Adesivos Médios</span>
+                            <span id="cnt_val" class="anim counter-value">6</span>
+                            <span class="counter-sub">Desdobrando para baixo ⬇</span>
+                        </div>
+                      </div>`
+            },
+            { // 6 (Quadro 6): Espelhar os 6 médios para baixo -> Total 12
+                text: "Espelhando os 6 adesivos médios de cima para a parte de baixo, chegamos a 12 adesivos médios! Mas será que podemos colocar ainda mais?",
+                html: `<div class="board-split">
+                        ${makeGridSVG(6)}
+                        <div class="counter-panel">
+                            <span class="counter-label">Adesivos Médios</span>
+                            <span id="cnt_val" class="anim counter-value">12</span>
+                            <span class="counter-sub">6 + 6 = 12 médios</span>
+                        </div>
+                      </div>`
+            },
+            { // 7 (Quadro 7): Adesivos médios escondidos atrás dos 3 grandes
+                text: "Sim! Olhe para os 3 adesivos GRANDES: como eles são maiores, conseguem esconder totalmente adesivos médios atrás deles (o que os pequenos não conseguem fazer).",
+                html: `<div class="board-split">
+                        ${makeGridSVG(7)}
+                        <div class="counter-panel">
+                            <span class="counter-label">Adesivos Médios</span>
+                            <span id="cnt_val" class="anim counter-value">12</span>
+                            <span class="counter-sub" style="color:#fb7185;">Médios atrás dos grandes!</span>
+                        </div>
+                      </div>`
+            },
+            { // 8 (Quadro 8): Setinhas saindo dos 3 grandes para os outros 3 quadrantes
+                text: "Para vermos um adesivo grande no papel dobrado, basta 1 grande nessa camada. Nas outras 3 camadas (outros 3 quadrantes), podemos esconder adesivos médios!",
+                html: `<div class="board-split">
+                        ${makeGridSVG(8)}
+                        <div class="counter-panel">
+                            <span class="counter-label">Adesivos Médios</span>
+                            <span id="cnt_val" class="anim counter-value">12</span>
+                            <span class="counter-sub" style="color:#fb7185;">Distribuindo nos 3 quadrantes</span>
+                        </div>
+                      </div>`
+            },
+            { // 9 (Quadro 9): Revelar os +3, +3, +3 nos outros 3 quadrantes
+                text: "Desdobrando esses adesivos escondidos, ganhamos mais 3 adesivos médios em cada um dos outros três quadrantes (+3, +3 e +3)!",
+                html: `<div class="board-split">
+                        ${makeGridSVG(9)}
+                        <div class="counter-panel">
+                            <span class="counter-label">Somando os Médios</span>
+                            <span id="cnt_val" class="anim counter-value" style="font-size:2.6rem;">12 + 3 + 3 + 3</span>
+                            <span class="counter-sub">12 + 9 = ?</span>
+                        </div>
+                      </div>`
+            },
+            { // 10 (Quadro 10): Total final 21 -> Alternativa (D)
+                text: "Somando tudo (12 + 9), concluímos que o maior número de adesivos de tamanho médio que Darlene pode ter colado é 21!",
+                html: `<div class="board-split">
+                        ${makeGridSVG(10)}
+                        <div style="display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px;">
+                            <div class="counter-panel" style="padding: 1rem 2.4rem;">
+                                <span class="counter-label">Máximo de Médios</span>
+                                <span id="cnt_val" class="anim counter-value" style="font-size:4.2rem;">21</span>
+                            </div>
+                            <div class="row" style="background:#166534; padding: 14px 44px; border-radius: 12px; border: 2px solid #22c55e; box-shadow: 0 0 25px rgba(34,197,94,0.45);">
+                                <span id="ans" class="anim" style="color:#fff; font-family: system-ui, sans-serif; font-size:1.7rem; font-weight: bold;">Alternativa (D)</span>
+                            </div>
+                        </div>
+                      </div>`
+            }
+        ];
+
+        let currentStep = 0;
+        let isAnimating = false;
+        let audioCtx;
+
+        function initAudio() { if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }
+        
+        function playTone(freq, type, duration, vol) {
+            if (!audioCtx) return;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + duration);
+        }
+
+        function playPopSound() { initAudio(); playTone(600, 'sine', 0.1, 0.1); setTimeout(() => playTone(900, 'sine', 0.15, 0.05), 50); }
+        function playBackSound() { initAudio(); playTone(400, 'sine', 0.1, 0.05); }
+        function playSuccessSound() {
+            initAudio();
+            playTone(440, 'triangle', 0.1, 0.1);
+            setTimeout(() => playTone(554, 'triangle', 0.1, 0.1), 100);
+            setTimeout(() => playTone(659, 'triangle', 0.1, 0.1), 200);
+            setTimeout(() => playTone(880, 'triangle', 0.5, 0.15), 300);
+        }
+
+        function createConfetti() {
+            const colors = ['#ec4899', '#f472b6', '#fde047', '#22c55e', '#c084fc'];
+            for (let i = 0; i < 60; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.left = Math.random() * 100 + 'vw';
+                confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.animation = `fall ${Math.random() * 2 + 1.5}s linear forwards`;
+                document.body.appendChild(confetti);
+                setTimeout(() => confetti.remove(), 3500);
+            }
+        }
+
+        const progressContainer = document.getElementById('progress-bar');
+        stepsData.forEach((_, i) => {
+            const dot = document.createElement('div');
+            dot.className = `dot ${i === 0 ? 'active' : ''}`;
+            progressContainer.appendChild(dot);
+        });
+
+        // Motor de Animação FLIP
+        function renderStep(idx, goingForward) {
+            if (isAnimating) return;
+            isAnimating = true;
+            
+            const board = document.getElementById('board');
+            const exp = document.getElementById('explanation');
+            const data = stepsData[idx];
+
+            exp.textContent = data.text;
+            exp.style.opacity = '1';
+
+            const oldEls = document.querySelectorAll('.anim');
+            const rects = new Map();
+            oldEls.forEach(el => {
+                if (el.id) rects.set(el.id, el.getBoundingClientRect());
+            });
+
+            board.innerHTML = data.html;
+
+            const newEls = document.querySelectorAll('.anim');
+            
+            newEls.forEach(el => {
+                const oldRect = el.id ? rects.get(el.id) : null;
+                if (oldRect) {
+                    const newRect = el.getBoundingClientRect();
+                    const dx = oldRect.left - newRect.left;
+                    const dy = oldRect.top - newRect.top;
+                    
+                    if (dx !== 0 || dy !== 0) {
+                        el.style.transform = `translate(${dx}px, ${dy}px)`;
+                        el.style.transition = 'none';
+                        el.getBoundingClientRect();
+                        el.style.transition = 'transform 0.75s cubic-bezier(0.34, 1.56, 0.64, 1)';
+                        el.style.transform = 'translate(0, 0)';
+                    }
+                } else {
+                    el.style.opacity = '0';
+                    el.style.transform = 'scale(0.6)';
+                    el.style.transition = 'none';
+                    el.getBoundingClientRect();
+                    el.style.transition = 'opacity 0.65s ease, transform 0.65s cubic-bezier(0.34, 1.56, 0.64, 1)';
+                    el.style.opacity = '1';
+                    el.style.transform = 'scale(1)';
+                }
+            });
+
+            oldEls.forEach(el => {
+                if (el.id && !document.getElementById(el.id)) {
+                    const clone = el.cloneNode(true);
+                    const rect = rects.get(el.id);
+                    clone.style.position = 'fixed';
+                    clone.style.left = rect.left + 'px';
+                    clone.style.top = rect.top + 'px';
+                    clone.style.margin = '0';
+                    clone.style.pointerEvents = 'none';
+                    clone.style.transition = 'opacity 0.4s ease, transform 0.4s ease';
+                    document.body.appendChild(clone);
+                    clone.getBoundingClientRect(); 
+                    clone.style.opacity = '0';
+                    clone.style.transform = 'scale(0.6)';
+                    setTimeout(() => clone.remove(), 400);
+                }
+            });
+
+            document.querySelectorAll('.dot').forEach((dot, i) => {
+                dot.className = `dot ${i === idx ? 'active' : ''}`;
+            });
+
+            // Resposta correta: (D) 21
+            if (idx === stepsData.length - 1) {
+                document.getElementById('optD').classList.add('correct');
+            } else {
+                document.getElementById('optD').classList.remove('correct');
+            }
+
+            if (goingForward) {
+                if (idx === stepsData.length - 1) {
+                    setTimeout(() => { playSuccessSound(); createConfetti(); }, 400);
+                } else {
+                    playPopSound();
+                }
+            } else {
+                playBackSound();
+            }
+
+            setTimeout(() => { isAnimating = false; }, 750);
+        }
+
+        // Navegação
+        function nextStep() {
+            if (currentStep < stepsData.length - 1) {
+                clearCanvas();
+                currentStep++;
+                renderStep(currentStep, true);
+            }
+        }
+
+        function prevStep() {
+            if (currentStep > 0) {
+                clearCanvas();
+                currentStep--;
+                renderStep(currentStep, false);
+            }
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (['ArrowRight', 'ArrowDown', ' '].includes(e.key)) {
+                e.preventDefault();
+                nextStep();
+            } else if (['ArrowLeft', 'ArrowUp'].includes(e.key)) {
+                e.preventDefault();
+                prevStep();
+            }
+        });
+
+        let touchStartX = 0;
+        document.addEventListener('touchstart', e => { touchStartX = e.changedTouches[0].screenX; }, {passive: true});
+        document.addEventListener('touchend', e => {
+            let touchEndX = e.changedTouches[0].screenX;
+            if (touchEndX < touchStartX - 50) nextStep();
+            if (touchEndX > touchStartX + 50) prevStep();
+        }, {passive: true});
+
+        document.addEventListener("DOMContentLoaded", () => {
+            document.getElementById('board').innerHTML = stepsData[0].html;
+            document.getElementById('explanation').textContent = stepsData[0].text;
+        });
+
+    </script>
+</body>
+</html>
