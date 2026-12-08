@@ -1,0 +1,1148 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head><script src="https://myhub.ia.br/canvas-vendor/tailwind.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resolução OBMEP Nível 2 Animada - Questão 6</title>
+    <style>
+        /* Base e Reset - Paleta Rosa/Vinho Nível 2 + Tipografia Ampliada para Celular (YouTube) */
+        body { 
+            margin: 0; 
+            background-color: #1a0b14; 
+            color: #fdf2f8; 
+            font-family: system-ui, -apple-system, sans-serif; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            min-height: 100vh; 
+            overflow: hidden; 
+        }
+
+        /* Ferramentas do Professor */
+        :root { --pen-color: #f43f5e; --pen-bg: #4c0519; }
+        .top-bar { position: fixed; top: 1rem; left: 1rem; display: flex; gap: 0.6rem; z-index: 200; }
+        .tool-group { position: relative; }
+        .top-btn { background: #2e1222; color: #f9a8d4; border: 1px solid #592242; padding: 0.5rem 0.9rem; border-radius: 0.5rem; cursor: pointer; transition: all 0.2s; font-size: 0.95rem; display: flex; align-items: center; justify-content: center; gap: 0.4rem; text-decoration: none; font-family: inherit; }
+        .top-btn:hover { background: #451a33; color: #fff; }
+        .top-btn.active-pen { background: var(--pen-bg); border-color: var(--pen-color); color: var(--pen-color); box-shadow: 0 0 12px var(--pen-color); }
+        .top-btn.active-eraser { background: #451a03; border-color: #fbbf24; color: #fbbf24; box-shadow: 0 0 12px rgba(251, 191, 36, 0.4); }
+        
+        .tool-menu { position: absolute; top: calc(100% + 0.5rem); left: 0; background: #2e1222; border: 1px solid #592242; border-radius: 0.5rem; padding: 0.75rem; display: flex; flex-direction: column; gap: 0.75rem; box-shadow: 0 4px 6px rgba(0,0,0,0.3); opacity: 1; transition: opacity 0.2s; pointer-events: auto; min-width: 140px; }
+        .tool-menu.hidden { opacity: 0; pointer-events: none; }
+        .menu-row { display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; color: #fbcfe8; }
+        .color-btn { width: 24px; height: 24px; border-radius: 50%; cursor: pointer; border: 2px solid transparent; transition: transform 0.2s; }
+        .color-btn:hover { transform: scale(1.1); }
+        .color-btn.active { border-color: #fff; box-shadow: 0 0 8px currentColor; }
+        input[type="range"] { flex: 1; width: 100%; cursor: pointer; }
+
+        .webcam-box { position: fixed; top: 16px; left: calc(100vw - 176px); width: 160px; height: 120px; min-width: 100px; min-height: 80px; background: rgba(26, 11, 20, 0.45); border: 2px dashed #833260; border-radius: 0.75rem; display: flex; align-items: center; justify-content: center; color: #d68cb8; font-size: 0.9rem; z-index: 100; backdrop-filter: blur(4px); user-select: none; touch-action: none; }
+        
+        .resize-handle { position: absolute; width: 14px; height: 14px; background: #833260; border: 2px solid #fbcfe8; border-radius: 50%; z-index: 10; transition: transform 0.2s; }
+        .resize-handle:hover { transform: scale(1.3); background: #ec4899; }
+        .resize-handle.nw { top: -7px; left: -7px; cursor: nwse-resize; }
+        .resize-handle.ne { top: -7px; right: -7px; cursor: nesw-resize; }
+        .resize-handle.sw { bottom: -7px; left: -7px; cursor: nesw-resize; }
+        .resize-handle.se { bottom: -7px; right: -7px; cursor: nwse-resize; }
+        
+        #draw-canvas { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 150; }
+        
+        /* Layout Principal Ampliado para Leitura Confortável no Celular */
+        .container { 
+            background: #2b1120; 
+            padding: 1.25rem 2rem; 
+            border-radius: 1rem; 
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.65); 
+            max-width: 1220px; 
+            width: 96%; 
+            border: 1px solid #592242; 
+            position: relative; 
+            display: flex;
+            flex-direction: column;
+        }
+        
+        /* Cabeçalho */
+        .header { text-align: center; margin-bottom: 0.75rem; border-bottom: 2px solid #ec4899; padding-bottom: 0.5rem; }
+        .header h1 { margin: 0; font-size: 1.65rem; color: #f472b6; letter-spacing: 1px; text-transform: uppercase; }
+        
+        /* Questão com Fonte Maior e Ilustração Ampliada */
+        .question-box { 
+            background: #1a0b14; 
+            padding: 0.85rem 1.3rem; 
+            border-left: 5px solid #f472b6; 
+            border-radius: 0.6rem; 
+            margin-bottom: 0.8rem; 
+            font-size: 1.22rem; 
+            line-height: 1.45; 
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1.4rem;
+        }
+        .question-svg-mini {
+            flex-shrink: 0;
+            background: #ffffff;
+            border: 2.5px solid #f472b6;
+            border-radius: 0.6rem;
+            padding: 0.25rem 0.4rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.35);
+        }
+
+        /* Opções de Resposta Ampliadas */
+        .options-container {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 1.2rem;
+            margin-bottom: 0.8rem;
+            background: #1a0b14;
+            padding: 0.6rem 1rem;
+            border-left: 5px solid #ec4899;
+            border-radius: 0.6rem;
+            font-size: 1.28rem;
+            font-weight: 500;
+        }
+        .opt {
+            padding: 0.4rem 1.3rem;
+            border-radius: 0.5rem;
+            background: #2b1120;
+            color: #f9a8d4;
+            border: 1.5px solid #592242;
+            transition: all 0.5s ease;
+        }
+        .opt.correct {
+            background: #166534;
+            color: #fff;
+            border-color: #22c55e;
+            transform: scale(1.12);
+            box-shadow: 0 0 18px rgba(34,197,94,0.5);
+            font-weight: bold;
+        }
+
+        /* Área da Animação Ampliada */
+        .presentation-area {
+            background: #3d182e;
+            border-radius: 0.85rem;
+            border: 1px solid #6b2a50;
+            padding: 1.1rem 1.5rem;
+            min-height: 375px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: inset 0 4px 8px rgba(0,0,0,0.35);
+        }
+
+        .explanation {
+            text-align: center;
+            font-size: 1.38rem;
+            font-weight: 500;
+            color: #fbcfe8;
+            margin-bottom: 0.9rem;
+            min-height: 3.3rem;
+            line-height: 1.35;
+            transition: opacity 0.3s ease;
+        }
+
+        .board {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            font-size: 1.8rem;
+            font-family: system-ui, -apple-system, sans-serif;
+        }
+
+        /* Layout de 3 Colunas: Esquema de Setas (Esq) | Cubo (Centro) | Painel de Destinos (Dir) */
+        .row { display: flex; align-items: center; justify-content: center; gap: 0; }
+        .board-3col {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1.5rem;
+            width: 100%;
+            flex-wrap: nowrap;
+        }
+        @media (max-width: 980px) {
+            .board-3col { flex-wrap: wrap; }
+        }
+
+        /* Painel Esquerdo: Esquema Acumulativo com Setas */
+        .tree-panel {
+            background: rgba(15, 7, 12, 0.78);
+            border: 2px solid #752d57;
+            border-radius: 0.85rem;
+            padding: 0.85rem 1.1rem;
+            min-width: 285px;
+            max-width: 315px;
+            min-height: 270px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.35);
+        }
+        .tree-title {
+            font-size: 0.92rem;
+            color: #f9a8d4;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            font-weight: 700;
+            text-align: center;
+            border-bottom: 1px solid #592242;
+            padding-bottom: 0.4rem;
+            margin-bottom: 0.55rem;
+        }
+        .tree-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.28rem;
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 1.18rem;
+            font-weight: 700;
+            line-height: 1.3;
+        }
+        .tree-line {
+            padding: 0.16rem 0.45rem;
+            border-radius: 0.4rem;
+            color: #cbd5e1;
+            white-space: nowrap;
+            transition: all 0.3s ease;
+        }
+        .tree-line.active-line {
+            background: rgba(236, 72, 153, 0.22);
+            border-left: 3px solid #fde047;
+            color: #ffffff;
+        }
+        .tree-line.rep-line {
+            color: #94a3b8;
+            font-size: 1.08rem;
+        }
+        .tree-arr { color: #f472b6; font-weight: 800; }
+        .tree-dest-new {
+            color: #4ade80;
+            text-shadow: 0 0 8px rgba(74, 222, 128, 0.6);
+        }
+        .tree-dest-rep {
+            color: #fbbf24;
+            font-size: 0.95rem;
+            font-weight: 600;
+        }
+        .tree-indent-1 { padding-left: 1.85rem; }
+        .tree-indent-2 { padding-left: 3.45rem; }
+
+        /* Centro: Cubo SVG */
+        .geo-card {
+            background: rgba(255, 255, 255, 0.96);
+            border: 3px solid #f472b6;
+            border-radius: 0.9rem;
+            padding: 0.35rem 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.45);
+            flex-shrink: 0;
+        }
+
+        /* Painel Direito: Caminho Atual e Destinos */
+        .info-panel {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: rgba(26, 11, 20, 0.72);
+            border: 2px solid #752d57;
+            border-radius: 0.9rem;
+            padding: 1.05rem 1.4rem;
+            min-width: 295px;
+            max-width: 345px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.35);
+            gap: 0.75rem;
+        }
+
+        .path-box {
+            background: #2b1120;
+            border: 1.5px solid #ec4899;
+            border-radius: 0.65rem;
+            padding: 0.5rem 1rem;
+            font-size: 1.55rem;
+            font-weight: 800;
+            color: #fdf2f8;
+            letter-spacing: 0.03em;
+            text-align: center;
+            width: 100%;
+        }
+
+        .dest-title {
+            font-size: 0.95rem;
+            color: #f9a8d4;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            font-weight: 700;
+            text-align: center;
+        }
+
+        .badges-row {
+            display: flex;
+            gap: 0.6rem;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .v-badge {
+            width: 2.8rem;
+            height: 2.8rem;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            font-weight: 800;
+            background: #1a0b14;
+            border: 2px dashed #6b2a50;
+            color: #6b2a50;
+            transition: all 0.4s ease;
+        }
+        .v-badge.found {
+            background: #166534;
+            border: 2.5px solid #22c55e;
+            color: #ffffff;
+            box-shadow: 0 0 14px rgba(34, 197, 94, 0.55);
+        }
+        .v-badge.just-found {
+            background: #15803d;
+            border: 3px solid #fde047;
+            color: #fde047;
+            transform: scale(1.16);
+            box-shadow: 0 0 20px rgba(253, 224, 71, 0.7);
+        }
+
+        .note-box {
+            font-size: 1.05rem;
+            color: #fde047;
+            text-align: center;
+            font-weight: 600;
+            line-height: 1.32;
+        }
+
+        .anim { 
+            display: inline-block; 
+            white-space: nowrap; 
+            will-change: transform, opacity;
+        }
+        
+        /* Barra de Progresso */
+        .progress {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 9px;
+            margin-top: 0.85rem;
+        }
+        .dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #592242;
+            transition: background 0.3s, transform 0.3s;
+        }
+        .dot.active {
+            background: #ec4899;
+            transform: scale(1.35);
+            box-shadow: 0 0 8px rgba(236, 72, 153, 0.7);
+        }
+
+        /* Confetti */
+        .confetti { position: absolute; width: 12px; height: 12px; background-color: #f00; opacity: 0; z-index: 50;}
+        @keyframes fall {
+            0% { transform: translateY(-100px) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+        }
+
+        /* Animações SVG */
+        @keyframes drawEdge {
+            from { stroke-dashoffset: 220; }
+            to { stroke-dashoffset: 0; }
+        }
+        .edge-active {
+            stroke-dasharray: 220;
+            animation: drawEdge 0.55s ease-out forwards;
+        }
+
+        @keyframes pulseNode {
+            0%, 100% { transform: scale(1); filter: drop-shadow(0 0 6px #22c55e); }
+            50% { transform: scale(1.22); filter: drop-shadow(0 0 12px #fde047); }
+        }
+        .node-pulse {
+            transform-box: fill-box;
+            transform-origin: center;
+            animation: pulseNode 0.95s ease-in-out infinite;
+        }
+
+        @keyframes slideInLine {
+            from { opacity: 0; transform: translateX(-10px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        .line-new {
+            animation: slideInLine 0.45s ease-out forwards;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Controles Topo -->
+    <div class="top-bar">
+        <a href="../../../index.html" class="top-btn" title="Ir para a Página Inicial">🏠 Página Inicial</a>
+        <a href="#" onclick="history.back(); return false;" class="top-btn" title="Página Anterior">⬅️ Voltar</a>
+
+        <div class="tool-group">
+            <button id="btn-pen" class="top-btn" title="Ativar/Desativar Caneta">🖌️ Caneta</button>
+            <div id="pen-menu" class="tool-menu hidden">
+                <div class="menu-row">
+                    <span class="color-btn active" data-color="#f43f5e" style="background:#f43f5e" title="Vermelho Laser"></span>
+                    <span class="color-btn" data-color="#22c55e" style="background:#22c55e" title="Verde Laser"></span>
+                </div>
+                <div class="menu-row">
+                    <label>Tamanho:</label>
+                    <input type="range" id="pen-size" min="1" max="15" value="4">
+                </div>
+            </div>
+        </div>
+        <div class="tool-group">
+            <button id="btn-eraser" class="top-btn" title="Ativar/Desativar Borracha">🧽 Borracha</button>
+            <div id="eraser-menu" class="tool-menu hidden">
+                <div class="menu-row">
+                    <label>Tamanho:</label>
+                    <input type="range" id="eraser-size" min="10" max="100" value="40">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Espaço da Câmera (Webcam) -->
+    <div id="webcam" class="webcam-box">
+        <span>📹 Espaço da Câmera</span>
+        <div class="resize-handle nw"></div>
+        <div class="resize-handle ne"></div>
+        <div class="resize-handle sw"></div>
+        <div class="resize-handle se"></div>
+    </div>
+
+    <!-- Lousa de Desenho Interativa -->
+    <canvas id="draw-canvas"></canvas>
+
+    <div class="container">
+        <div class="header">
+            <h1>Aula Prática — OBMEP (Nível 2)</h1>
+        </div>
+
+        <div class="question-box">
+            <div>
+                <strong>Questão 6:</strong> A formiguinha da OBMEP partiu do vértice <em>A</em> e caminhou por três arestas consecutivas do cubo da figura. Em quantos vértices diferentes desse cubo a formiguinha pode ter chegado?
+            </div>
+            <!-- Miniatura do cubo do enunciado -->
+            <div class="question-svg-mini" title="Cubo do enunciado">
+                <svg width="114" height="102" viewBox="0 0 280 250">
+                    <line x1="115" y1="36" x2="115" y2="162" stroke="#0284c7" stroke-width="6" stroke-linecap="round"/>
+                    <line x1="115" y1="162" x2="235" y2="178" stroke="#0284c7" stroke-width="6" stroke-linecap="round"/>
+                    <line x1="65" y1="202" x2="115" y2="162" stroke="#0284c7" stroke-width="6" stroke-linecap="round"/>
+                    <line x1="65" y1="76" x2="185" y2="92" stroke="#0284c7" stroke-width="7" stroke-linecap="round"/>
+                    <line x1="185" y1="92" x2="235" y2="52" stroke="#0284c7" stroke-width="7" stroke-linecap="round"/>
+                    <line x1="235" y1="52" x2="115" y2="36" stroke="#0284c7" stroke-width="7" stroke-linecap="round"/>
+                    <line x1="115" y1="36" x2="65" y2="76" stroke="#0284c7" stroke-width="7" stroke-linecap="round"/>
+                    <line x1="65" y1="76" x2="65" y2="202" stroke="#0284c7" stroke-width="7" stroke-linecap="round"/>
+                    <line x1="185" y1="92" x2="185" y2="218" stroke="#0284c7" stroke-width="7" stroke-linecap="round"/>
+                    <line x1="235" y1="52" x2="235" y2="178" stroke="#0284c7" stroke-width="7" stroke-linecap="round"/>
+                    <line x1="65" y1="202" x2="185" y2="218" stroke="#0284c7" stroke-width="7" stroke-linecap="round"/>
+                    <line x1="185" y1="218" x2="235" y2="178" stroke="#0284c7" stroke-width="7" stroke-linecap="round"/>
+                    <circle cx="65" cy="76" r="9" fill="#18181b"/><text x="42" y="84" font-size="22" font-style="italic" font-weight="bold" fill="#18181b">A</text>
+                    <circle cx="185" cy="92" r="9" fill="#18181b"/><text x="165" y="82" font-size="22" font-style="italic" font-weight="bold" fill="#18181b">B</text>
+                    <circle cx="235" cy="52" r="9" fill="#18181b"/><text x="242" y="46" font-size="22" font-style="italic" font-weight="bold" fill="#18181b">C</text>
+                    <circle cx="115" cy="36" r="9" fill="#18181b"/><text x="98" y="26" font-size="22" font-style="italic" font-weight="bold" fill="#18181b">D</text>
+                    <circle cx="65" cy="202" r="9" fill="#18181b"/><text x="42" y="216" font-size="22" font-style="italic" font-weight="bold" fill="#18181b">E</text>
+                    <circle cx="185" cy="218" r="9" fill="#18181b"/><text x="195" y="232" font-size="22" font-style="italic" font-weight="bold" fill="#18181b">F</text>
+                    <circle cx="235" cy="178" r="9" fill="#18181b"/><text x="245" y="186" font-size="22" font-style="italic" font-weight="bold" fill="#18181b">G</text>
+                    <circle cx="115" cy="162" r="9" fill="#18181b"/><text x="112" y="190" font-size="22" font-style="italic" font-weight="bold" fill="#18181b">H</text>
+                    <text x="16" y="64" font-size="28">🐜</text>
+                </svg>
+            </div>
+        </div>
+
+        <div class="options-container" id="options-box">
+            <div id="optA" class="opt">(A) 2</div>
+            <div id="optB" class="opt">(B) 3</div>
+            <div id="optC" class="opt">(C) 4</div>
+            <div id="optD" class="opt">(D) 5</div>
+            <div id="optE" class="opt">(E) 6</div>
+        </div>
+
+        <div class="presentation-area">
+            <div class="explanation" id="explanation">Iniciando...</div>
+            <div class="board" id="board">
+                <!-- Elementos dinâmicos entram aqui via JS -->
+            </div>
+        </div>
+
+        <div class="progress" id="progress-bar"></div>
+    </div>
+
+    <script>
+        // --- SISTEMA DE LOUSA (CANVAS) ---
+        const canvas = document.getElementById('draw-canvas');
+        const ctx = canvas.getContext('2d');
+        const btnPen = document.getElementById('btn-pen');
+        const btnEraser = document.getElementById('btn-eraser');
+        
+        const penMenu = document.getElementById('pen-menu');
+        const eraserMenu = document.getElementById('eraser-menu');
+        const colorBtns = document.querySelectorAll('.color-btn');
+        const penSizeInput = document.getElementById('pen-size');
+        const eraserSizeInput = document.getElementById('eraser-size');
+        
+        let currentTool = 'none';
+        let penColor = '#f43f5e';
+        let penSize = 4;
+        let eraserSize = 40;
+        let isDrawing = false;
+        let lastX = 0;
+        let lastY = 0;
+        
+        colorBtns.forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                colorBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                penColor = btn.dataset.color;
+                setupCanvasCtx();
+                updateCursor();
+            });
+        });
+
+        penSizeInput.addEventListener('input', (e) => { penSize = e.target.value; setupCanvasCtx(); });
+        eraserSizeInput.addEventListener('input', (e) => { eraserSize = e.target.value; setupCanvasCtx(); });
+
+        function updateCursor() {
+            if (currentTool === 'pen') {
+                const colorHex = penColor.replace('#', '%23');
+                const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="${colorHex}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"></path></svg>`;
+                document.body.style.cursor = `url('data:image/svg+xml;utf8,${svg}') 2 22, crosshair`;
+            } else if (currentTool === 'eraser') {
+                const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="%23fbbf24" stroke="%23451a03" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20H7L2 15l9-9 9 9-5 5z"></path><path d="M11 6l9 9"></path></svg>`;
+                document.body.style.cursor = `url('data:image/svg+xml;utf8,${svg}') 2 22, crosshair`;
+            } else {
+                document.body.style.cursor = 'default';
+            }
+        }
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            setupCanvasCtx();
+        }
+        
+        function setupCanvasCtx() {
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            if (currentTool === 'eraser') {
+                ctx.globalCompositeOperation = 'destination-out';
+                ctx.lineWidth = eraserSize;
+                ctx.shadowBlur = 0;
+            } else {
+                ctx.globalCompositeOperation = 'source-over';
+                ctx.strokeStyle = penColor;
+                ctx.shadowColor = penColor;
+                ctx.lineWidth = penSize;
+                ctx.shadowBlur = 6;
+            }
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        function toggleTool(tool) {
+            if (currentTool === tool) currentTool = 'none';
+            else currentTool = tool;
+            
+            btnPen.classList.remove('active-pen');
+            btnEraser.classList.remove('active-eraser');
+            penMenu.classList.add('hidden');
+            eraserMenu.classList.add('hidden');
+            
+            if (currentTool === 'pen') {
+                btnPen.classList.add('active-pen');
+                penMenu.classList.remove('hidden');
+                canvas.style.pointerEvents = 'auto';
+                ctx.globalCompositeOperation = 'source-over';
+                setupCanvasCtx();
+            } else if (currentTool === 'eraser') {
+                btnEraser.classList.add('active-eraser');
+                eraserMenu.classList.remove('hidden');
+                canvas.style.pointerEvents = 'auto';
+                ctx.globalCompositeOperation = 'destination-out';
+                setupCanvasCtx();
+            } else {
+                canvas.style.pointerEvents = 'none';
+            }
+            updateCursor();
+        }
+
+        btnPen.addEventListener('click', () => toggleTool('pen'));
+        btnEraser.addEventListener('click', () => toggleTool('eraser'));
+
+        function startDrawing(e) {
+            if (currentTool === 'none') return;
+            isDrawing = true;
+            const pos = getPos(e);
+            lastX = pos.x;
+            lastY = pos.y;
+        }
+
+        function draw(e) {
+            if (!isDrawing || currentTool === 'none') return;
+            e.preventDefault(); 
+            const pos = getPos(e);
+            ctx.beginPath();
+            ctx.moveTo(lastX, lastY);
+            ctx.lineTo(pos.x, pos.y);
+            ctx.stroke();
+            lastX = pos.x;
+            lastY = pos.y;
+        }
+
+        function stopDrawing() { isDrawing = false; }
+
+        function getPos(e) {
+            if (e.touches && e.touches.length > 0) return { x: e.touches[0].clientX, y: e.touches[0].clientY };
+            return { x: e.clientX, y: e.clientY };
+        }
+
+        canvas.addEventListener('mousedown', startDrawing);
+        canvas.addEventListener('mousemove', draw);
+        canvas.addEventListener('mouseup', stopDrawing);
+        canvas.addEventListener('mouseout', stopDrawing);
+        canvas.addEventListener('touchstart', startDrawing, {passive: false});
+        canvas.addEventListener('touchmove', draw, {passive: false});
+        canvas.addEventListener('touchend', stopDrawing);
+
+        // --- SISTEMA DE REDIMENSIONAMENTO DA WEBCAM ---
+        const webcam = document.getElementById('webcam');
+        const handles = document.querySelectorAll('.resize-handle');
+        let isResizing = false;
+        let activeHandle = null;
+        let startW, startH, startX, startY, startMouseX, startMouseY;
+
+        handles.forEach(handle => {
+            handle.addEventListener('mousedown', initResize);
+            handle.addEventListener('touchstart', initResize, {passive: false});
+        });
+
+        function initResize(e) {
+            let evt = e;
+            if (e.type === 'touchstart') {
+                e.preventDefault();
+                evt = e.touches[0];
+            }
+            isResizing = true;
+            activeHandle = e.target;
+            const rect = webcam.getBoundingClientRect();
+            startW = rect.width;
+            startH = rect.height;
+            startX = rect.left;
+            startY = rect.top;
+            startMouseX = evt.clientX;
+            startMouseY = evt.clientY;
+            
+            document.addEventListener('mousemove', resizeWebcam);
+            document.addEventListener('mouseup', stopResize);
+            document.addEventListener('touchmove', handleTouchResize, {passive: false});
+            document.addEventListener('touchend', stopResize);
+        }
+        
+        function handleTouchResize(e) { e.preventDefault(); resizeWebcam(e.touches[0]); }
+
+        function resizeWebcam(e) {
+            if (!isResizing) return;
+            const dx = e.clientX - startMouseX;
+            const dy = e.clientY - startMouseY;
+            const handleClass = activeHandle.className;
+            let newW = startW; let newH = startH; let newX = startX; let newY = startY;
+
+            if (handleClass.includes('se')) { newW = startW + dx; newH = startH + dy; } 
+            else if (handleClass.includes('sw')) { newW = startW - dx; newH = startH + dy; newX = startX + dx; } 
+            else if (handleClass.includes('ne')) { newW = startW + dx; newH = startH - dy; newY = startY + dy; } 
+            else if (handleClass.includes('nw')) { newW = startW - dx; newH = startH - dy; newX = startX + dx; newY = startY + dy; }
+
+            if (newW >= 100) { webcam.style.width = newW + 'px'; webcam.style.left = newX + 'px'; }
+            if (newH >= 80) { webcam.style.height = newH + 'px'; webcam.style.top = newY + 'px'; }
+        }
+
+        function stopResize() {
+            isResizing = false;
+            document.removeEventListener('mousemove', resizeWebcam);
+            document.removeEventListener('mouseup', stopResize);
+            document.removeEventListener('touchmove', handleTouchResize);
+            document.removeEventListener('touchend', stopResize);
+        }
+
+        function clearCanvas() { ctx.clearRect(0, 0, canvas.width, canvas.height); }
+
+        // --- GERADOR DO ESQUEMA ACUMULATIVO COM SETAS (LADO ESQUERDO) ---
+        function makeTreePanel(stage) {
+            const arr = '<span class="tree-arr">→</span>';
+            const sub = '<span class="tree-arr">↳</span>';
+            let lines = [];
+
+            if (stage === 1) {
+                lines.push(`<div class="tree-line active-line line-new">A ${arr} ?</div>`);
+            }
+            if (stage === 2) {
+                lines.push(`<div class="tree-line active-line line-new">A ${arr} B</div>`);
+            }
+            if (stage === 3) {
+                lines.push(`<div class="tree-line active-line line-new">A ${arr} B ${arr} C</div>`);
+            }
+            if (stage >= 4) {
+                const isAct = (stage === 4);
+                lines.push(`<div class="tree-line ${isAct ? 'active-line line-new' : ''}">A ${arr} B ${arr} C ${arr} <span class="tree-dest-new">D</span></div>`);
+            }
+            if (stage >= 5) {
+                const isAct = (stage === 5);
+                lines.push(`<div class="tree-line tree-indent-2 ${isAct ? 'active-line line-new' : ''}">${sub} C ${arr} <span class="tree-dest-new">G</span></div>`);
+            }
+            if (stage === 6) {
+                lines.push(`<div class="tree-line tree-indent-1 active-line line-new">${sub} B ${arr} F</div>`);
+            }
+            if (stage >= 7) {
+                const isAct = (stage === 7);
+                lines.push(`<div class="tree-line tree-indent-1 ${isAct ? 'active-line line-new' : ''}">${sub} B ${arr} F ${arr} <span class="tree-dest-new">E</span> <span class="tree-dest-rep">(G)</span></div>`);
+            }
+            if (stage === 8) {
+                lines.push(`<div class="tree-line active-line line-new">A ${arr} E</div>`);
+            }
+            if (stage === 9) {
+                lines.push(`<div class="tree-line active-line line-new">A ${arr} E ${arr} F</div>`);
+            }
+            if (stage >= 10) {
+                const isAct = (stage === 10);
+                lines.push(`<div class="tree-line ${isAct ? 'active-line line-new' : ''}">A ${arr} E ${arr} F ${arr} <span class="tree-dest-new">B</span> <span class="tree-dest-rep">(G)</span></div>`);
+            }
+            if (stage >= 11) {
+                const isAct = (stage === 11);
+                lines.push(`<div class="tree-line tree-indent-1 rep-line ${isAct ? 'active-line line-new' : ''}">${sub} E ${arr} H ${arr} <span class="tree-dest-rep">D, G (rep.)</span></div>`);
+            }
+            if (stage >= 12) {
+                const isAct = (stage === 12);
+                lines.push(`<div class="tree-line rep-line ${isAct ? 'active-line line-new' : ''}">A ${arr} D ${arr} H/C ${arr} <span class="tree-dest-rep">E, G, B (rep.)</span></div>`);
+            }
+
+            return `
+                <div class="tree-panel">
+                    <div class="tree-title">Esquema de Caminhos</div>
+                    <div class="tree-list">${lines.join('')}</div>
+                </div>
+            `;
+        }
+
+        // --- GERADOR DO CUBO EM SVG AMPLIADO PARA CELULAR ---
+        const V = {
+            A: { x: 75,  y: 86,  lx: 48,  ly: 92 },
+            B: { x: 205, y: 104, lx: 184, ly: 90 },
+            C: { x: 260, y: 60,  lx: 274, ly: 54 },
+            D: { x: 130, y: 42,  lx: 112, ly: 32 },
+            E: { x: 75,  y: 220, lx: 48,  ly: 234 },
+            F: { x: 205, y: 238, lx: 218, ly: 254 },
+            G: { x: 260, y: 194, lx: 274, ly: 204 },
+            H: { x: 130, y: 176, lx: 126, ly: 204 }
+        };
+
+        const ALL_EDGES = [
+            ['D','H'], ['H','G'], ['E','H'],
+            ['A','B'], ['B','C'], ['C','D'], ['D','A'],
+            ['A','E'], ['B','F'], ['C','G'],
+            ['E','F'], ['F','G']
+        ];
+
+        function makeCubeSVG({ path = [], altEdges = [], found = [], currentDest = null, antAt = 'A', showAllFound = false }) {
+            let svg = `
+                <defs>
+                    <marker id="arr-path" markerWidth="6" markerHeight="6" refX="4.5" refY="3" orient="auto">
+                        <path d="M0,0.5 L0,5.5 L5.5,3 z" fill="#dc2626" />
+                    </marker>
+                </defs>
+            `;
+
+            ALL_EDGES.forEach(([u, v], idx) => {
+                const isBack = idx < 3;
+                svg += `<line x1="${V[u].x}" y1="${V[u].y}" x2="${V[v].x}" y2="${V[v].y}" stroke="${isBack ? '#94a3b8' : '#38bdf8'}" stroke-width="${isBack ? 4 : 5.5}" stroke-linecap="round" ${isBack ? 'stroke-dasharray="6 5"' : ''}/>`;
+            });
+
+            altEdges.forEach(([u, v]) => {
+                svg += `<line x1="${V[u].x}" y1="${V[u].y}" x2="${V[v].x}" y2="${V[v].y}" stroke="#f59e0b" stroke-width="5.5" stroke-dasharray="7 5" stroke-linecap="round"/>`;
+            });
+
+            for (let i = 0; i < path.length - 1; i++) {
+                const u = V[path[i]];
+                const v = V[path[i + 1]];
+                const isLast = (i === path.length - 2);
+                const dx = v.x - u.x, dy = v.y - u.y;
+                const len = Math.hypot(dx, dy);
+                const x2 = v.x - (dx / len) * 14;
+                const y2 = v.y - (dy / len) * 14;
+                svg += `<line class="${isLast ? 'edge-active' : ''}" x1="${u.x}" y1="${u.y}" x2="${x2}" y2="${y2}" stroke="#dc2626" stroke-width="6.5" stroke-linecap="round" marker-end="url(#arr-path)"/>`;
+            }
+
+            Object.entries(V).forEach(([key, pt]) => {
+                const isFound = found.includes(key);
+                const isCurrent = (key === currentDest);
+                const isStart = (key === 'A');
+
+                let fill = '#1e293b';
+                let stroke = '#0f172a';
+                let r = 9;
+                let cls = '';
+
+                if (isCurrent) {
+                    fill = '#16a34a';
+                    stroke = '#fde047';
+                    r = 13;
+                    cls = 'node-pulse';
+                } else if (isFound) {
+                    fill = '#16a34a';
+                    stroke = '#14532d';
+                    r = showAllFound ? 13 : 11;
+                    cls = showAllFound ? 'node-pulse' : '';
+                } else if (isStart) {
+                    fill = '#ec4899';
+                    stroke = '#831843';
+                    r = 11;
+                }
+
+                svg += `<circle class="${cls}" cx="${pt.x}" cy="${pt.y}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="3"/>`;
+                svg += `<text x="${pt.lx}" y="${pt.ly}" font-family="Times New Roman, serif" font-size="24" font-style="italic" font-weight="bold" fill="${isFound || isCurrent ? '#15803d' : '#0f172a'}">${key}</text>`;
+            });
+
+            if (antAt && V[antAt]) {
+                const pt = V[antAt];
+                svg += `<text x="${pt.x - 14}" y="${pt.y - 14}" font-size="26">🐜</text>`;
+            }
+
+            return `<div id="geo-box" class="anim geo-card"><svg width="295" height="260" viewBox="20 8 285 262">${svg}</svg></div>`;
+        }
+
+        function makeInfoPanel({ pathStr, found = [], justFound = null, note = '' }) {
+            const slots = ['D', 'G', 'E', 'B'];
+            let badgesHtml = slots.map(v => {
+                const isFound = found.includes(v);
+                const isJust = (v === justFound);
+                const cls = isJust ? 'v-badge just-found' : (isFound ? 'v-badge found' : 'v-badge');
+                return `<span class="${cls}">${isFound ? v : '?'}</span>`;
+            }).join('');
+
+            return `
+                <div class="info-panel">
+                    <div class="path-box">${pathStr}</div>
+                    <div class="dest-title">Vértices Diferentes (${found.length})</div>
+                    <div class="badges-row">${badgesHtml}</div>
+                    ${note ? `<div class="note-box">${note}</div>` : ''}
+                </div>
+            `;
+        }
+
+        // --- FLUXO DE DADOS: PASSO A PASSO DA ÁRVORE DE CAMINHOS (QUESTÃO 6 - OBMEP NÍVEL 2) ---
+        const stepsData = [
+            { // 0: Tela Inicial
+                text: "Pronto para começar? Use as setas do teclado (➔) para avançar os passos da resolução.",
+                html: `<div class="row" style="height: 100%; display: flex; align-items: center;">
+                        <span class="anim" style="font-size: 5.5rem; color: #ec4899; filter: drop-shadow(0 0 15px rgba(236,72,153,0.5));">▶</span>
+                      </div>`
+            },
+            { // 1: Ponto de partida A
+                text: "A formiguinha parte do vértice A e vai caminhar por 3 arestas consecutivas. De A, ela tem 3 escolhas iniciais: ir para B, para E ou para D.",
+                html: `<div class="board-3col">
+                        ${makeTreePanel(1)}
+                        ${makeCubeSVG({ path: ['A'], found: [], antAt: 'A' })}
+                        ${makeInfoPanel({ pathStr: 'Início: A', found: [], note: 'Vamos registrar os caminhos no esquema à esquerda!' })}
+                      </div>`
+            },
+            { // 2: Ramo 1 - 1ª aresta A -> B
+                text: "1º Ramo (saindo para B): na 1ª aresta, a formiguinha caminha de A até B.",
+                html: `<div class="board-3col">
+                        ${makeTreePanel(2)}
+                        ${makeCubeSVG({ path: ['A','B'], found: [], antAt: 'B' })}
+                        ${makeInfoPanel({ pathStr: 'A ➔ B', found: [], note: '1ª aresta percorrida' })}
+                      </div>`
+            },
+            { // 3: Ramo 1.1 - 2ª aresta B -> C
+                text: "De B, vamos primeiro pela 2ª aresta até C (A ➔ B ➔ C).",
+                html: `<div class="board-3col">
+                        ${makeTreePanel(3)}
+                        ${makeCubeSVG({ path: ['A','B','C'], found: [], antAt: 'C' })}
+                        ${makeInfoPanel({ pathStr: 'A ➔ B ➔ C', found: [], note: '2ª aresta percorrida' })}
+                      </div>`
+            },
+            { // 4: Destino D (A -> B -> C -> D)
+                text: "Na 3ª aresta, indo de C para D (A ➔ B ➔ C ➔ D), chegamos ao nosso 1º vértice possível: D!",
+                html: `<div class="board-3col">
+                        ${makeTreePanel(4)}
+                        ${makeCubeSVG({ path: ['A','B','C','D'], found: ['D'], currentDest: 'D', antAt: 'D' })}
+                        ${makeInfoPanel({ pathStr: 'A ➔ B ➔ C ➔ <span style="color:#4ade80;">D</span>', found: ['D'], justFound: 'D', note: '1º destino encontrado: D!' })}
+                      </div>`
+            },
+            { // 5: Destino G (A -> B -> C -> G)
+                text: "Ainda em C, a outra opção de 3ª aresta é descer até G (A ➔ B ➔ C ➔ G). Encontramos o 2º vértice possível: G!",
+                html: `<div class="board-3col">
+                        ${makeTreePanel(5)}
+                        ${makeCubeSVG({ path: ['A','B','C','G'], found: ['D','G'], currentDest: 'G', antAt: 'G' })}
+                        ${makeInfoPanel({ pathStr: 'A ➔ B ➔ C ➔ <span style="color:#4ade80;">G</span>', found: ['D','G'], justFound: 'G', note: '2º destino encontrado: G!' })}
+                      </div>`
+            },
+            { // 6: Ramo 1.2 - 2ª aresta B -> F
+                text: "Voltando ao vértice B, a outra opção de 2ª aresta é descer até F (A ➔ B ➔ F).",
+                html: `<div class="board-3col">
+                        ${makeTreePanel(6)}
+                        ${makeCubeSVG({ path: ['A','B','F'], found: ['D','G'], antAt: 'F' })}
+                        ${makeInfoPanel({ pathStr: 'A ➔ B ➔ F', found: ['D','G'], note: 'De F podemos ir para G (já contado) ou E' })}
+                      </div>`
+            },
+            { // 7: Destino E (A -> B -> F -> E)
+                text: "De F, seguindo pela 3ª aresta até E (A ➔ B ➔ F ➔ E), chegamos ao 3º vértice possível: E! (O caminho F ➔ G repete G).",
+                html: `<div class="board-3col">
+                        ${makeTreePanel(7)}
+                        ${makeCubeSVG({ path: ['A','B','F','E'], altEdges: [['F','G']], found: ['D','G','E'], currentDest: 'E', antAt: 'E' })}
+                        ${makeInfoPanel({ pathStr: 'A ➔ B ➔ F ➔ <span style="color:#4ade80;">E</span>', found: ['D','G','E'], justFound: 'E', note: '3º destino encontrado: E!' })}
+                      </div>`
+            },
+            { // 8: Ramo 2 - 1ª aresta A -> E
+                text: "2º Ramo (saindo para E): voltamos ao início A e descemos pela 1ª aresta até E.",
+                html: `<div class="board-3col">
+                        ${makeTreePanel(8)}
+                        ${makeCubeSVG({ path: ['A','E'], found: ['D','G','E'], antAt: 'E' })}
+                        ${makeInfoPanel({ pathStr: 'A ➔ E', found: ['D','G','E'], note: '1ª aresta indo para baixo' })}
+                      </div>`
+            },
+            { // 9: Ramo 2.1 - 2ª aresta E -> F
+                text: "De E, seguimos pela 2ª aresta até F (A ➔ E ➔ F).",
+                html: `<div class="board-3col">
+                        ${makeTreePanel(9)}
+                        ${makeCubeSVG({ path: ['A','E','F'], found: ['D','G','E'], antAt: 'F' })}
+                        ${makeInfoPanel({ pathStr: 'A ➔ E ➔ F', found: ['D','G','E'], note: '2ª aresta percorrida' })}
+                      </div>`
+            },
+            { // 10: Destino B (A -> E -> F -> B)
+                text: "Na 3ª aresta, subindo de F até B (A ➔ E ➔ F ➔ B), descobrimos o 4º vértice possível: B! (O caminho F ➔ G repete G).",
+                html: `<div class="board-3col">
+                        ${makeTreePanel(10)}
+                        ${makeCubeSVG({ path: ['A','E','F','B'], altEdges: [['F','G']], found: ['D','G','E','B'], currentDest: 'B', antAt: 'B' })}
+                        ${makeInfoPanel({ pathStr: 'A ➔ E ➔ F ➔ <span style="color:#4ade80;">B</span>', found: ['D','G','E','B'], justFound: 'B', note: '4º destino encontrado: B!' })}
+                      </div>`
+            },
+            { // 11: Ramo 2.2 - A -> E -> H (repetidos D e G)
+                text: "Se de E fôssemos para H (A ➔ E ➔ H), na 3ª aresta só chegaríamos em D ou G — ambos já foram contados!",
+                html: `<div class="board-3col">
+                        ${makeTreePanel(11)}
+                        ${makeCubeSVG({ path: ['A','E','H'], altEdges: [['H','D'], ['H','G']], found: ['D','G','E','B'], antAt: 'H' })}
+                        ${makeInfoPanel({ pathStr: 'A ➔ E ➔ H ➔ (D ou G)', found: ['D','G','E','B'], note: 'Destinos repetidos (D e G já contados)!' })}
+                      </div>`
+            },
+            { // 12: Ramo 3 - A -> D (todos repetidos)
+                text: "3º Ramo (saindo para D): todos os caminhos a partir de A ➔ D levam a destinos repetidos (D➔H➔E, D➔H➔G, D➔C➔G, D➔C➔B).",
+                html: `<div class="board-3col">
+                        ${makeTreePanel(12)}
+                        ${makeCubeSVG({ path: ['A','D'], altEdges: [['D','H'], ['D','C'], ['H','E'], ['H','G'], ['C','G'], ['C','B']], found: ['D','G','E','B'], antAt: 'D' })}
+                        ${makeInfoPanel({ pathStr: 'A ➔ D ➔ ...', found: ['D','G','E','B'], note: 'Só resulta em destinos já encontrados: E, G e B!' })}
+                      </div>`
+            },
+            { // 13: Conclusão Final -> 4 vértices (Alternativa C)
+                text: "Portanto, a formiguinha pode chegar em exatamente 4 vértices diferentes do cubo: B, D, E e G!",
+                html: `<div class="board-3col">
+                        ${makeTreePanel(13)}
+                        ${makeCubeSVG({ path: [], found: ['D','G','E','B'], antAt: null, showAllFound: true })}
+                        <div style="display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px;">
+                            ${makeInfoPanel({ pathStr: 'Destinos: <span style="color:#4ade80;">B, D, E, G</span>', found: ['D','G','E','B'], note: 'Total: 4 vértices diferentes' })}
+                            <div class="row" style="background:#166534; padding: 12px 38px; border-radius: 12px; border: 2px solid #22c55e; box-shadow: 0 0 25px rgba(34,197,94,0.45);">
+                                <span id="ans" class="anim" style="color:#fff; font-family: system-ui, sans-serif; font-size:1.6rem; font-weight: bold;">Alternativa (C)</span>
+                            </div>
+                        </div>
+                      </div>`
+            }
+        ];
+
+        let currentStep = 0;
+        let isAnimating = false;
+        let audioCtx;
+
+        function initAudio() { if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }
+        
+        function playTone(freq, type, duration, vol) {
+            if (!audioCtx) return;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + duration);
+        }
+
+        function playPopSound() { initAudio(); playTone(600, 'sine', 0.1, 0.1); setTimeout(() => playTone(900, 'sine', 0.15, 0.05), 50); }
+        function playBackSound() { initAudio(); playTone(400, 'sine', 0.1, 0.05); }
+        function playSuccessSound() {
+            initAudio();
+            playTone(440, 'triangle', 0.1, 0.1);
+            setTimeout(() => playTone(554, 'triangle', 0.1, 0.1), 100);
+            setTimeout(() => playTone(659, 'triangle', 0.1, 0.1), 200);
+            setTimeout(() => playTone(880, 'triangle', 0.5, 0.15), 300);
+        }
+
+        function createConfetti() {
+            const colors = ['#ec4899', '#f472b6', '#fde047', '#22c55e', '#38bdf8'];
+            for (let i = 0; i < 60; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.left = Math.random() * 100 + 'vw';
+                confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.animation = `fall ${Math.random() * 2 + 1.5}s linear forwards`;
+                document.body.appendChild(confetti);
+                setTimeout(() => confetti.remove(), 3500);
+            }
+        }
+
+        const progressContainer = document.getElementById('progress-bar');
+        stepsData.forEach((_, i) => {
+            const dot = document.createElement('div');
+            dot.className = `dot ${i === 0 ? 'active' : ''}`;
+            progressContainer.appendChild(dot);
+        });
+
+        // Motor de Animação FLIP
+        function renderStep(idx, goingForward) {
+            if (isAnimating) return;
+            isAnimating = true;
+            
+            const board = document.getElementById('board');
+            const exp = document.getElementById('explanation');
+            const data = stepsData[idx];
+
+            exp.textContent = data.text;
+            exp.style.opacity = '1';
+
+            const oldEls = document.querySelectorAll('.anim');
+            const rects = new Map();
+            oldEls.forEach(el => {
+                if (el.id) rects.set(el.id, el.getBoundingClientRect());
+            });
+
+            board.innerHTML = data.html;
+
+            const newEls = document.querySelectorAll('.anim');
+            
+            newEls.forEach(el => {
+                const oldRect = el.id ? rects.get(el.id) : null;
+                if (oldRect) {
+                    const newRect = el.getBoundingClientRect();
+                    const dx = oldRect.left - newRect.left;
+                    const dy = oldRect.top - newRect.top;
+                    
+                    if (dx !== 0 || dy !== 0) {
+                        el.style.transform = `translate(${dx}px, ${dy}px)`;
+                        el.style.transition = 'none';
+                        el.getBoundingClientRect();
+                        el.style.transition = 'transform 0.75s cubic-bezier(0.34, 1.56, 0.64, 1)';
+                        el.style.transform = 'translate(0, 0)';
+                    }
+                } else {
+                    el.style.opacity = '0';
+                    el.style.transform = 'scale(0.6)';
+                    el.style.transition = 'none';
+                    el.getBoundingClientRect();
+                    el.style.transition = 'opacity 0.65s ease, transform 0.65s cubic-bezier(0.34, 1.56, 0.64, 1)';
+                    el.style.opacity = '1';
+                    el.style.transform = 'scale(1)';
+                }
+            });
+
+            oldEls.forEach(el => {
+                if (el.id && !document.getElementById(el.id)) {
+                    const clone = el.cloneNode(true);
+                    const rect = rects.get(el.id);
+                    clone.style.position = 'fixed';
+                    clone.style.left = rect.left + 'px';
+                    clone.style.top = rect.top + 'px';
+                    clone.style.margin = '0';
+                    clone.style.pointerEvents = 'none';
+                    clone.style.transition = 'opacity 0.4s ease, transform 0.4s ease';
+                    document.body.appendChild(clone);
+                    clone.getBoundingClientRect(); 
+                    clone.style.opacity = '0';
+                    clone.style.transform = 'scale(0.6)';
+                    setTimeout(() => clone.remove(), 400);
+                }
+            });
+
+            document.querySelectorAll('.dot').forEach((dot, i) => {
+                dot.className = `dot ${i === idx ? 'active' : ''}`;
+            });
+
+            // Resposta correta: (C) 4
+            if (idx === stepsData.length - 1) {
+                document.getElementById('optC').classList.add('correct');
+            } else {
+                document.getElementById('optC').classList.remove('correct');
+            }
+
+            if (goingForward) {
+                if (idx === stepsData.length - 1) {
+                    setTimeout(() => { playSuccessSound(); createConfetti(); }, 400);
+                } else {
+                    playPopSound();
+                }
+            } else {
+                playBackSound();
+            }
+
+            setTimeout(() => { isAnimating = false; }, 700);
+        }
+
+        // Navegação
+        function nextStep() {
+            if (currentStep < stepsData.length - 1) {
+                clearCanvas();
+                currentStep++;
+                renderStep(currentStep, true);
+            }
+        }
+
+        function prevStep() {
+            if (currentStep > 0) {
+                clearCanvas();
+                currentStep--;
+                renderStep(currentStep, false);
+            }
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (['ArrowRight', 'ArrowDown', ' '].includes(e.key)) {
+                e.preventDefault();
+                nextStep();
+            } else if (['ArrowLeft', 'ArrowUp'].includes(e.key)) {
+                e.preventDefault();
+                prevStep();
+            }
+        });
+
+        let touchStartX = 0;
+        document.addEventListener('touchstart', e => { touchStartX = e.changedTouches[0].screenX; }, {passive: true});
+        document.addEventListener('touchend', e => {
+            let touchEndX = e.changedTouches[0].screenX;
+            if (touchEndX < touchStartX - 50) nextStep();
+            if (touchEndX > touchStartX + 50) prevStep();
+        }, {passive: true});
+
+        document.addEventListener("DOMContentLoaded", () => {
+            document.getElementById('board').innerHTML = stepsData[0].html;
+            document.getElementById('explanation').textContent = stepsData[0].text;
+        });
+
+    </script>
+</body>
+</html>
