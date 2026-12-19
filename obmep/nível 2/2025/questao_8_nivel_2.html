@@ -1,0 +1,1147 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head><script src="https://myhub.ia.br/canvas-vendor/tailwind.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resolução OBMEP Nível 2 Animada - Questão 8</title>
+    <style>
+        /* Base e Reset - Paleta Rosa/Vinho Nível 2 + Tipografia Ampliada para Celular (YouTube) */
+        body { 
+            margin: 0; 
+            background-color: #1a0b14; 
+            color: #fdf2f8; 
+            font-family: system-ui, -apple-system, sans-serif; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            min-height: 100vh; 
+            overflow: hidden; 
+        }
+
+        /* Ferramentas do Professor */
+        :root { --pen-color: #f43f5e; --pen-bg: #4c0519; }
+        .top-bar { position: fixed; top: 1rem; left: 1rem; display: flex; gap: 0.6rem; z-index: 200; }
+        .tool-group { position: relative; }
+        .top-btn { background: #2e1222; color: #f9a8d4; border: 1px solid #592242; padding: 0.5rem 0.9rem; border-radius: 0.5rem; cursor: pointer; transition: all 0.2s; font-size: 0.95rem; display: flex; align-items: center; justify-content: center; gap: 0.4rem; text-decoration: none; font-family: inherit; }
+        .top-btn:hover { background: #451a33; color: #fff; }
+        .top-btn.active-pen { background: var(--pen-bg); border-color: var(--pen-color); color: var(--pen-color); box-shadow: 0 0 12px var(--pen-color); }
+        .top-btn.active-eraser { background: #451a03; border-color: #fbbf24; color: #fbbf24; box-shadow: 0 0 12px rgba(251, 191, 36, 0.4); }
+        
+        .tool-menu { position: absolute; top: calc(100% + 0.5rem); left: 0; background: #2e1222; border: 1px solid #592242; border-radius: 0.5rem; padding: 0.75rem; display: flex; flex-direction: column; gap: 0.75rem; box-shadow: 0 4px 6px rgba(0,0,0,0.3); opacity: 1; transition: opacity 0.2s; pointer-events: auto; min-width: 140px; }
+        .tool-menu.hidden { opacity: 0; pointer-events: none; }
+        .menu-row { display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; color: #fbcfe8; }
+        .color-btn { width: 24px; height: 24px; border-radius: 50%; cursor: pointer; border: 2px solid transparent; transition: transform 0.2s; }
+        .color-btn:hover { transform: scale(1.1); }
+        .color-btn.active { border-color: #fff; box-shadow: 0 0 8px currentColor; }
+        input[type="range"] { flex: 1; width: 100%; cursor: pointer; }
+
+        .webcam-box { position: fixed; top: 16px; left: calc(100vw - 176px); width: 160px; height: 120px; min-width: 100px; min-height: 80px; background: rgba(26, 11, 20, 0.45); border: 2px dashed #833260; border-radius: 0.75rem; display: flex; align-items: center; justify-content: center; color: #d68cb8; font-size: 0.9rem; z-index: 100; backdrop-filter: blur(4px); user-select: none; touch-action: none; }
+        
+        .resize-handle { position: absolute; width: 14px; height: 14px; background: #833260; border: 2px solid #fbcfe8; border-radius: 50%; z-index: 10; transition: transform 0.2s; }
+        .resize-handle:hover { transform: scale(1.3); background: #ec4899; }
+        .resize-handle.nw { top: -7px; left: -7px; cursor: nwse-resize; }
+        .resize-handle.ne { top: -7px; right: -7px; cursor: nesw-resize; }
+        .resize-handle.sw { bottom: -7px; left: -7px; cursor: nesw-resize; }
+        .resize-handle.se { bottom: -7px; right: -7px; cursor: nwse-resize; }
+        
+        #draw-canvas { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 150; }
+        
+        /* Layout Principal Ampliado para Leitura Confortável no Celular */
+        .container { 
+            background: #2b1120; 
+            padding: 1.25rem 2rem; 
+            border-radius: 1rem; 
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.65); 
+            max-width: 1220px; 
+            width: 96%; 
+            border: 1px solid #592242; 
+            position: relative; 
+            display: flex;
+            flex-direction: column;
+        }
+        
+        /* Cabeçalho */
+        .header { text-align: center; margin-bottom: 0.75rem; border-bottom: 2px solid #ec4899; padding-bottom: 0.5rem; }
+        .header h1 { margin: 0; font-size: 1.65rem; color: #f472b6; letter-spacing: 1px; text-transform: uppercase; }
+        
+        /* Questão com Fonte Maior e Miniatura das Figuras 1 e 2 */
+        .question-box { 
+            background: #1a0b14; 
+            padding: 0.85rem 1.3rem; 
+            border-left: 5px solid #f472b6; 
+            border-radius: 0.6rem; 
+            margin-bottom: 0.8rem; 
+            font-size: 1.18rem; 
+            line-height: 1.44; 
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1.3rem;
+        }
+        .question-svg-mini {
+            flex-shrink: 0;
+            background: #ffffff;
+            border: 2.5px solid #f472b6;
+            border-radius: 0.6rem;
+            padding: 0.3rem 0.5rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.35);
+        }
+        .math-text { font-family: 'Times New Roman', Times, serif; font-style: italic; }
+
+        /* Opções de Resposta Ampliadas */
+        .options-container {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 1.2rem;
+            margin-bottom: 0.8rem;
+            background: #1a0b14;
+            padding: 0.6rem 1rem;
+            border-left: 5px solid #ec4899;
+            border-radius: 0.6rem;
+            font-size: 1.28rem;
+            font-weight: 500;
+        }
+        .opt {
+            padding: 0.4rem 1.3rem;
+            border-radius: 0.5rem;
+            background: #2b1120;
+            color: #f9a8d4;
+            border: 1.5px solid #592242;
+            transition: all 0.5s ease;
+        }
+        .opt.correct {
+            background: #166534;
+            color: #fff;
+            border-color: #22c55e;
+            transform: scale(1.12);
+            box-shadow: 0 0 18px rgba(34,197,94,0.5);
+            font-weight: bold;
+        }
+
+        /* Área da Animação Ampliada */
+        .presentation-area {
+            background: #3d182e;
+            border-radius: 0.85rem;
+            border: 1px solid #6b2a50;
+            padding: 1.1rem 1.5rem;
+            min-height: 375px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: inset 0 4px 8px rgba(0,0,0,0.35);
+        }
+
+        .explanation {
+            text-align: center;
+            font-size: 1.38rem;
+            font-weight: 500;
+            color: #fbcfe8;
+            margin-bottom: 0.85rem;
+            min-height: 3.3rem;
+            line-height: 1.35;
+            transition: opacity 0.3s ease;
+        }
+
+        .board {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            font-family: system-ui, -apple-system, sans-serif;
+        }
+
+        /* Layout de 3 Colunas: Alvo (Figura 2) | Quadriculado 3x3 Principal | Desenvolvimento */
+        .row { display: flex; align-items: center; justify-content: center; gap: 0; }
+        .board-3col {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1.8rem;
+            width: 100%;
+            flex-wrap: nowrap;
+        }
+        @media (max-width: 980px) {
+            .board-3col { flex-wrap: wrap; }
+        }
+
+        /* Painel Esquerdo: Miniatura de Referência (Figura 2) + Multiplicadores */
+        .ref-panel {
+            background: rgba(26, 11, 20, 0.72);
+            border: 2px solid #752d57;
+            border-radius: 0.85rem;
+            padding: 0.85rem 1.1rem;
+            min-width: 225px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.65rem;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.35);
+        }
+        .ref-title {
+            font-size: 0.95rem;
+            color: #f9a8d4;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            font-weight: 700;
+        }
+        .ref-svg-box {
+            background: #ffffff;
+            border: 2px solid #ec4899;
+            border-radius: 0.6rem;
+            padding: 0.3rem;
+        }
+        .mult-pills {
+            display: flex;
+            gap: 0.45rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .m-pill {
+            padding: 0.22rem 0.6rem;
+            border-radius: 0.45rem;
+            font-size: 0.98rem;
+            font-weight: 800;
+            border: 1.5px solid #592242;
+            background: #1a0b14;
+            color: #6b2a50;
+        }
+        .m-pill.done-red { background: rgba(220, 38, 38, 0.22); border-color: #ef4444; color: #fca5a5; }
+        .m-pill.done-grn { background: rgba(22, 163, 74, 0.25); border-color: #22c55e; color: #86efac; }
+        .m-pill.done-pur { background: rgba(168, 85, 247, 0.25); border-color: #c084fc; color: #e9d5ff; }
+
+        /* Centro: Quadriculado 3x3 Principal */
+        .geo-card {
+            background: rgba(255, 255, 255, 0.98);
+            border: 3px solid #f472b6;
+            border-radius: 0.95rem;
+            padding: 0.45rem 0.65rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.45);
+            flex-shrink: 0;
+        }
+
+        /* Painel Direito: Cálculos / Equação Passo a Passo */
+        .calc-panel {
+            background: rgba(26, 11, 20, 0.78);
+            border: 2px solid #752d57;
+            border-radius: 0.9rem;
+            padding: 1rem 1.4rem;
+            min-width: 310px;
+            max-width: 380px;
+            min-height: 245px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 0.65rem;
+            box-shadow: 0 8px 22px rgba(0,0,0,0.4);
+        }
+        .calc-header {
+            font-size: 0.98rem;
+            color: #f9a8d4;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            font-weight: 700;
+            border-bottom: 1px solid #592242;
+            padding-bottom: 0.35rem;
+            width: 100%;
+            text-align: center;
+        }
+        .eq-step {
+            font-size: 1.55rem;
+            font-weight: 800;
+            color: #fdf2f8;
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.35rem;
+        }
+        .eq-step.dimmed {
+            opacity: 0.62;
+            font-size: 1.32rem;
+        }
+        .eq-div-badge {
+            font-size: 0.95rem;
+            color: #fde047;
+            background: rgba(253, 224, 71, 0.16);
+            border: 1px solid #fde047;
+            border-radius: 0.35rem;
+            padding: 0.05rem 0.35rem;
+            font-weight: 800;
+        }
+        .op-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.42rem;
+            font-size: 1.42rem;
+            font-weight: 800;
+            color: #fdf2f8;
+            text-align: center;
+        }
+        .ans-pill {
+            margin-top: 0.35rem;
+            background: #166534;
+            border: 2px solid #22c55e;
+            border-radius: 0.65rem;
+            padding: 0.5rem 1.35rem;
+            color: #fff;
+            font-size: 1.45rem;
+            font-weight: 800;
+            box-shadow: 0 0 20px rgba(34, 197, 94, 0.48);
+        }
+
+        .c-red { color: #fb7185; }
+        .c-grn { color: #4ade80; }
+        .c-pur { color: #c084fc; }
+        .c-yel { color: #fde047; }
+        .c-ora { color: #fb923c; }
+
+        .anim { 
+            display: inline-block; 
+            white-space: nowrap; 
+            will-change: transform, opacity;
+        }
+        
+        /* Barra de Progresso */
+        .progress {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 9px;
+            margin-top: 0.85rem;
+        }
+        .dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #592242;
+            transition: background 0.3s, transform 0.3s;
+        }
+        .dot.active {
+            background: #ec4899;
+            transform: scale(1.35);
+            box-shadow: 0 0 8px rgba(236, 72, 153, 0.7);
+        }
+
+        /* Confetti */
+        .confetti { position: absolute; width: 12px; height: 12px; background-color: #f00; opacity: 0; z-index: 50;}
+        @keyframes fall {
+            0% { transform: translateY(-100px) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+        }
+
+        /* Animações SVG e Texto */
+        @keyframes popNum {
+            0% { opacity: 0; transform: scale(0.4); }
+            70% { opacity: 1; transform: scale(1.18); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+        .pop-num {
+            transform-box: fill-box;
+            transform-origin: center;
+            animation: popNum 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        @keyframes pulseRing {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.14); opacity: 0.55; }
+        }
+        .ring-pulse {
+            transform-box: fill-box;
+            transform-origin: center;
+            animation: pulseRing 0.95s ease-in-out infinite;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .slide-up {
+            animation: slideUp 0.45s ease-out forwards;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Controles Topo -->
+    <div class="top-bar">
+        <a href="../../../index.html" class="top-btn" title="Ir para a Página Inicial">🏠 Página Inicial</a>
+        <a href="#" onclick="history.back(); return false;" class="top-btn" title="Página Anterior">⬅️ Voltar</a>
+
+        <div class="tool-group">
+            <button id="btn-pen" class="top-btn" title="Ativar/Desativar Caneta">🖌️ Caneta</button>
+            <div id="pen-menu" class="tool-menu hidden">
+                <div class="menu-row">
+                    <span class="color-btn active" data-color="#f43f5e" style="background:#f43f5e" title="Vermelho Laser"></span>
+                    <span class="color-btn" data-color="#22c55e" style="background:#22c55e" title="Verde Laser"></span>
+                </div>
+                <div class="menu-row">
+                    <label>Tamanho:</label>
+                    <input type="range" id="pen-size" min="1" max="15" value="4">
+                </div>
+            </div>
+        </div>
+        <div class="tool-group">
+            <button id="btn-eraser" class="top-btn" title="Ativar/Desativar Borracha">🧽 Borracha</button>
+            <div id="eraser-menu" class="tool-menu hidden">
+                <div class="menu-row">
+                    <label>Tamanho:</label>
+                    <input type="range" id="eraser-size" min="10" max="100" value="40">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Espaço da Câmera (Webcam) -->
+    <div id="webcam" class="webcam-box">
+        <span>📹 Espaço da Câmera</span>
+        <div class="resize-handle nw"></div>
+        <div class="resize-handle ne"></div>
+        <div class="resize-handle sw"></div>
+        <div class="resize-handle se"></div>
+    </div>
+
+    <!-- Lousa de Desenho Interativa -->
+    <canvas id="draw-canvas"></canvas>
+
+    <div class="container">
+        <div class="header">
+            <h1>Aula Prática — OBMEP (Nível 2)</h1>
+        </div>
+
+        <div class="question-box">
+            <div>
+                <strong>Questão 8:</strong> Maria coloca inicialmente o número 1 nos nove quadradinhos de um quadriculado 3 × 3, como na Figura 1. Depois, ela escolhe quatro quadradinhos com um mesmo vértice comum e multiplica os quatro números desses quadradinhos por um mesmo valor. Após fazer isso algumas vezes, os números no quadriculado ficaram como na Figura 2. Qual é o valor de <span class="math-text">x</span>?
+            </div>
+            <!-- Miniatura das Figuras 1 e 2 do enunciado -->
+            <div class="question-svg-mini" title="Figuras 1 e 2 do enunciado">
+                <svg width="215" height="104" viewBox="0 0 230 112">
+                    <!-- Figura 1 -->
+                    <g transform="translate(8, 6)">
+                        <rect x="0" y="0" width="84" height="84" fill="#fff" stroke="#1e293b" stroke-width="1.8"/>
+                        <line x1="28" y1="0" x2="28" y2="84" stroke="#1e293b" stroke-width="1.4"/>
+                        <line x1="56" y1="0" x2="56" y2="84" stroke="#1e293b" stroke-width="1.4"/>
+                        <line x1="0" y1="28" x2="84" y2="28" stroke="#1e293b" stroke-width="1.4"/>
+                        <line x1="0" y1="56" x2="84" y2="56" stroke="#1e293b" stroke-width="1.4"/>
+                        <text x="14" y="19" text-anchor="middle" font-size="13" fill="#1e293b">1</text>
+                        <text x="42" y="19" text-anchor="middle" font-size="13" fill="#1e293b">1</text>
+                        <text x="70" y="19" text-anchor="middle" font-size="13" fill="#1e293b">1</text>
+                        <text x="14" y="47" text-anchor="middle" font-size="13" fill="#1e293b">1</text>
+                        <text x="42" y="47" text-anchor="middle" font-size="13" fill="#1e293b">1</text>
+                        <text x="70" y="47" text-anchor="middle" font-size="13" fill="#1e293b">1</text>
+                        <text x="14" y="75" text-anchor="middle" font-size="13" fill="#1e293b">1</text>
+                        <text x="42" y="75" text-anchor="middle" font-size="13" fill="#1e293b">1</text>
+                        <text x="70" y="75" text-anchor="middle" font-size="13" fill="#1e293b">1</text>
+                        <text x="42" y="100" text-anchor="middle" font-size="12" font-weight="bold" fill="#1e293b">Figura 1</text>
+                    </g>
+                    <!-- Seta -->
+                    <text x="114" y="54" text-anchor="middle" font-size="18" font-weight="bold" fill="#be185d">➔</text>
+                    <!-- Figura 2 -->
+                    <g transform="translate(136, 6)">
+                        <rect x="0" y="0" width="84" height="84" fill="#fff" stroke="#1e293b" stroke-width="1.8"/>
+                        <line x1="28" y1="0" x2="28" y2="84" stroke="#1e293b" stroke-width="1.4"/>
+                        <line x1="56" y1="0" x2="56" y2="84" stroke="#1e293b" stroke-width="1.4"/>
+                        <line x1="0" y1="28" x2="84" y2="28" stroke="#1e293b" stroke-width="1.4"/>
+                        <line x1="0" y1="56" x2="84" y2="56" stroke="#1e293b" stroke-width="1.4"/>
+                        <text x="70" y="19" text-anchor="middle" font-size="13" font-weight="bold" fill="#1e293b">3</text>
+                        <text x="14" y="47" text-anchor="middle" font-size="13" font-weight="bold" fill="#1e293b">15</text>
+                        <text x="42" y="47" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#1e293b">2025</text>
+                        <text x="70" y="75" text-anchor="middle" font-size="14" font-style="italic" font-weight="bold" fill="#be185d">x</text>
+                        <text x="42" y="100" text-anchor="middle" font-size="12" font-weight="bold" fill="#1e293b">Figura 2</text>
+                    </g>
+                </svg>
+            </div>
+        </div>
+
+        <div class="options-container" id="options-box">
+            <div id="optA" class="opt">(A) 75</div>
+            <div id="optB" class="opt">(B) 9</div>
+            <div id="optC" class="opt">(C) 135</div>
+            <div id="optD" class="opt">(D) 25</div>
+            <div id="optE" class="opt">(E) 45</div>
+        </div>
+
+        <div class="presentation-area">
+            <div class="explanation" id="explanation">Iniciando...</div>
+            <div class="board" id="board">
+                <!-- Elementos dinâmicos entram aqui via JS -->
+            </div>
+        </div>
+
+        <div class="progress" id="progress-bar"></div>
+    </div>
+
+    <script>
+        // --- SISTEMA DE LOUSA (CANVAS) ---
+        const canvas = document.getElementById('draw-canvas');
+        const ctx = canvas.getContext('2d');
+        const btnPen = document.getElementById('btn-pen');
+        const btnEraser = document.getElementById('btn-eraser');
+        
+        const penMenu = document.getElementById('pen-menu');
+        const eraserMenu = document.getElementById('eraser-menu');
+        const colorBtns = document.querySelectorAll('.color-btn');
+        const penSizeInput = document.getElementById('pen-size');
+        const eraserSizeInput = document.getElementById('eraser-size');
+        
+        let currentTool = 'none';
+        let penColor = '#f43f5e';
+        let penSize = 4;
+        let eraserSize = 40;
+        let isDrawing = false;
+        let lastX = 0;
+        let lastY = 0;
+        
+        colorBtns.forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                colorBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                penColor = btn.dataset.color;
+                setupCanvasCtx();
+                updateCursor();
+            });
+        });
+
+        penSizeInput.addEventListener('input', (e) => { penSize = e.target.value; setupCanvasCtx(); });
+        eraserSizeInput.addEventListener('input', (e) => { eraserSize = e.target.value; setupCanvasCtx(); });
+
+        function updateCursor() {
+            if (currentTool === 'pen') {
+                const colorHex = penColor.replace('#', '%23');
+                const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="${colorHex}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"></path></svg>`;
+                document.body.style.cursor = `url('data:image/svg+xml;utf8,${svg}') 2 22, crosshair`;
+            } else if (currentTool === 'eraser') {
+                const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="%23fbbf24" stroke="%23451a03" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20H7L2 15l9-9 9 9-5 5z"></path><path d="M11 6l9 9"></path></svg>`;
+                document.body.style.cursor = `url('data:image/svg+xml;utf8,${svg}') 2 22, crosshair`;
+            } else {
+                document.body.style.cursor = 'default';
+            }
+        }
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            setupCanvasCtx();
+        }
+        
+        function setupCanvasCtx() {
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            if (currentTool === 'eraser') {
+                ctx.globalCompositeOperation = 'destination-out';
+                ctx.lineWidth = eraserSize;
+                ctx.shadowBlur = 0;
+            } else {
+                ctx.globalCompositeOperation = 'source-over';
+                ctx.strokeStyle = penColor;
+                ctx.shadowColor = penColor;
+                ctx.lineWidth = penSize;
+                ctx.shadowBlur = 6;
+            }
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        function toggleTool(tool) {
+            if (currentTool === tool) currentTool = 'none';
+            else currentTool = tool;
+            
+            btnPen.classList.remove('active-pen');
+            btnEraser.classList.remove('active-eraser');
+            penMenu.classList.add('hidden');
+            eraserMenu.classList.add('hidden');
+            
+            if (currentTool === 'pen') {
+                btnPen.classList.add('active-pen');
+                penMenu.classList.remove('hidden');
+                canvas.style.pointerEvents = 'auto';
+                ctx.globalCompositeOperation = 'source-over';
+                setupCanvasCtx();
+            } else if (currentTool === 'eraser') {
+                btnEraser.classList.add('active-eraser');
+                eraserMenu.classList.remove('hidden');
+                canvas.style.pointerEvents = 'auto';
+                ctx.globalCompositeOperation = 'destination-out';
+                setupCanvasCtx();
+            } else {
+                canvas.style.pointerEvents = 'none';
+            }
+            updateCursor();
+        }
+
+        btnPen.addEventListener('click', () => toggleTool('pen'));
+        btnEraser.addEventListener('click', () => toggleTool('eraser'));
+
+        function startDrawing(e) {
+            if (currentTool === 'none') return;
+            isDrawing = true;
+            const pos = getPos(e);
+            lastX = pos.x;
+            lastY = pos.y;
+        }
+
+        function draw(e) {
+            if (!isDrawing || currentTool === 'none') return;
+            e.preventDefault(); 
+            const pos = getPos(e);
+            ctx.beginPath();
+            ctx.moveTo(lastX, lastY);
+            ctx.lineTo(pos.x, pos.y);
+            ctx.stroke();
+            lastX = pos.x;
+            lastY = pos.y;
+        }
+
+        function stopDrawing() { isDrawing = false; }
+
+        function getPos(e) {
+            if (e.touches && e.touches.length > 0) return { x: e.touches[0].clientX, y: e.touches[0].clientY };
+            return { x: e.clientX, y: e.clientY };
+        }
+
+        canvas.addEventListener('mousedown', startDrawing);
+        canvas.addEventListener('mousemove', draw);
+        canvas.addEventListener('mouseup', stopDrawing);
+        canvas.addEventListener('mouseout', stopDrawing);
+        canvas.addEventListener('touchstart', startDrawing, {passive: false});
+        canvas.addEventListener('touchmove', draw, {passive: false});
+        canvas.addEventListener('touchend', stopDrawing);
+
+        // --- SISTEMA DE REDIMENSIONAMENTO DA WEBCAM ---
+        const webcam = document.getElementById('webcam');
+        const handles = document.querySelectorAll('.resize-handle');
+        let isResizing = false;
+        let activeHandle = null;
+        let startW, startH, startX, startY, startMouseX, startMouseY;
+
+        handles.forEach(handle => {
+            handle.addEventListener('mousedown', initResize);
+            handle.addEventListener('touchstart', initResize, {passive: false});
+        });
+
+        function initResize(e) {
+            let evt = e;
+            if (e.type === 'touchstart') {
+                e.preventDefault();
+                evt = e.touches[0];
+            }
+            isResizing = true;
+            activeHandle = e.target;
+            const rect = webcam.getBoundingClientRect();
+            startW = rect.width;
+            startH = rect.height;
+            startX = rect.left;
+            startY = rect.top;
+            startMouseX = evt.clientX;
+            startMouseY = evt.clientY;
+            
+            document.addEventListener('mousemove', resizeWebcam);
+            document.addEventListener('mouseup', stopResize);
+            document.addEventListener('touchmove', handleTouchResize, {passive: false});
+            document.addEventListener('touchend', stopResize);
+        }
+        
+        function handleTouchResize(e) { e.preventDefault(); resizeWebcam(e.touches[0]); }
+
+        function resizeWebcam(e) {
+            if (!isResizing) return;
+            const dx = e.clientX - startMouseX;
+            const dy = e.clientY - startMouseY;
+            const handleClass = activeHandle.className;
+            let newW = startW; let newH = startH; let newX = startX; let newY = startY;
+
+            if (handleClass.includes('se')) { newW = startW + dx; newH = startH + dy; } 
+            else if (handleClass.includes('sw')) { newW = startW - dx; newH = startH + dy; newX = startX + dx; } 
+            else if (handleClass.includes('ne')) { newW = startW + dx; newH = startH - dy; newY = startY + dy; } 
+            else if (handleClass.includes('nw')) { newW = startW - dx; newH = startH - dy; newX = startX + dx; newY = startY + dy; }
+
+            if (newW >= 100) { webcam.style.width = newW + 'px'; webcam.style.left = newX + 'px'; }
+            if (newH >= 80) { webcam.style.height = newH + 'px'; webcam.style.top = newY + 'px'; }
+        }
+
+        function stopResize() {
+            isResizing = false;
+            document.removeEventListener('mousemove', resizeWebcam);
+            document.removeEventListener('mouseup', stopResize);
+            document.removeEventListener('touchmove', handleTouchResize);
+            document.removeEventListener('touchend', stopResize);
+        }
+
+        function clearCanvas() { ctx.clearRect(0, 0, canvas.width, canvas.height); }
+
+        // --- GERADOR DO PAINEL DE REFERÊNCIA (FIGURA 2 + MULTIPLICADORES) ---
+        function makeRefPanel({ focus = null, doneRed = false, doneGrn = false, donePur = false }) {
+            let ring = '';
+            if (focus === '3') {
+                ring = `<circle class="ring-pulse" cx="95" cy="22" r="14" fill="none" stroke="#dc2626" stroke-width="3.2"/>`;
+            } else if (focus === '15') {
+                ring = `<circle class="ring-pulse" cx="22" cy="58" r="15" fill="none" stroke="#16a34a" stroke-width="3.2"/>`;
+            } else if (focus === '2025') {
+                ring = `<circle class="ring-pulse" cx="58.5" cy="58" r="17" fill="none" stroke="#9333ea" stroke-width="3.2"/>`;
+            } else if (focus === 'x') {
+                ring = `<circle class="ring-pulse" cx="95" cy="94" r="15" fill="none" stroke="#ea580c" stroke-width="3.5"/>`;
+            }
+
+            return `
+                <div class="ref-panel">
+                    <div class="ref-title">Alvo (Figura 2)</div>
+                    <div class="ref-svg-box">
+                        <svg width="118" height="118" viewBox="0 0 117 117">
+                            <rect x="4" y="4" width="109" height="109" fill="#fff" stroke="#334155" stroke-width="2"/>
+                            <line x1="40.3" y1="4" x2="40.3" y2="113" stroke="#64748b" stroke-width="1.5"/>
+                            <line x1="76.6" y1="4" x2="76.6" y2="113" stroke="#64748b" stroke-width="1.5"/>
+                            <line x1="4" y1="40.3" x2="113" y2="40.3" stroke="#64748b" stroke-width="1.5"/>
+                            <line x1="4" y1="76.6" x2="113" y2="76.6" stroke="#64748b" stroke-width="1.5"/>
+                            <text x="95" y="27" text-anchor="middle" font-size="16" font-weight="bold" fill="#1e293b">3</text>
+                            <text x="22" y="64" text-anchor="middle" font-size="16" font-weight="bold" fill="#1e293b">15</text>
+                            <text x="58.5" y="63" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#1e293b">2025</text>
+                            <text x="95" y="100" text-anchor="middle" font-size="18" font-style="italic" font-weight="bold" fill="#be185d">x</text>
+                            ${ring}
+                        </svg>
+                    </div>
+                    <div class="mult-pills">
+                        <span class="m-pill ${doneRed ? 'done-red' : ''}">×3</span>
+                        <span class="m-pill ${doneGrn ? 'done-grn' : ''}">×15</span>
+                        <span class="m-pill ${donePur ? 'done-pur' : ''}">×45</span>
+                    </div>
+                </div>
+            `;
+        }
+
+        // --- GERADOR DO QUADRICULADO 3x3 PRINCIPAL (COM VÉRTICE COMUM E BLOCO 2x2) ---
+        function makeMainGridSVG({ values, colors, popCells = [], block = null, multLabel = '', circleX = false }) {
+            const S = 68;
+            const x0 = 64;
+            const y0 = 26;
+
+            let svg = `
+                <rect x="${x0}" y="${y0}" width="${3*S}" height="${3*S}" fill="#ffffff" stroke="#334155" stroke-width="2.6"/>
+                <line x1="${x0 + S}" y1="${y0}" x2="${x0 + S}" y2="${y0 + 3*S}" stroke="#64748b" stroke-width="1.8"/>
+                <line x1="${x0 + 2*S}" y1="${y0}" x2="${x0 + 2*S}" y2="${y0 + 3*S}" stroke="#64748b" stroke-width="1.8"/>
+                <line x1="${x0}" y1="${y0 + S}" x2="${x0 + 3*S}" y2="${y0 + S}" stroke="#64748b" stroke-width="1.8"/>
+                <line x1="${x0}" y1="${y0 + 2*S}" x2="${x0 + 3*S}" y2="${y0 + 2*S}" stroke="#64748b" stroke-width="1.8"/>
+            `;
+
+            if (block) {
+                let bx, by, vx, vy, color, bgFill, lx, ly;
+                if (block === 'TR') {
+                    bx = x0 + S; by = y0;
+                    vx = x0 + 2*S; vy = y0 + S;
+                    color = '#dc2626'; bgFill = 'rgba(239, 68, 68, 0.12)';
+                    lx = x0 + 3*S + 34; ly = y0 + 26;
+                } else if (block === 'TL') {
+                    bx = x0; by = y0;
+                    vx = x0 + S; vy = y0 + S;
+                    color = '#16a34a'; bgFill = 'rgba(34, 197, 94, 0.14)';
+                    lx = x0 - 34; ly = y0 + 26;
+                } else if (block === 'BR') {
+                    bx = x0 + S; by = y0 + S;
+                    vx = x0 + 2*S; vy = y0 + 2*S;
+                    color = '#9333ea'; bgFill = 'rgba(168, 85, 247, 0.14)';
+                    lx = x0 - 34; ly = y0 + S + 26;
+                }
+
+                svg += `
+                    <rect x="${bx}" y="${by}" width="${2*S}" height="${2*S}" fill="${bgFill}" stroke="${color}" stroke-width="4.5" rx="3"/>
+                    <circle class="ring-pulse" cx="${vx}" cy="${vy}" r="8" fill="${color}" stroke="#ffffff" stroke-width="2"/>
+                `;
+                if (multLabel) {
+                    svg += `<text class="pop-num" x="${lx}" y="${ly}" text-anchor="middle" font-size="25" font-weight="900" fill="${color}">${multLabel}</text>`;
+                }
+            }
+
+            for (let r = 0; r < 3; r++) {
+                for (let c = 0; c < 3; c++) {
+                    const idx = r * 3 + c;
+                    const val = String(values[idx]);
+                    const col = colors[idx] || '#1e293b';
+                    const cx = x0 + c * S + S / 2;
+                    const cy = y0 + r * S + S / 2 + 9;
+                    const fontSize = val.length >= 4 ? 22 : 27;
+                    const cls = popCells.includes(idx) ? 'pop-num' : '';
+
+                    svg += `<text class="${cls}" x="${cx}" y="${cy}" text-anchor="middle" font-size="${fontSize}" font-weight="800" fill="${col}">${val}</text>`;
+                }
+            }
+
+            if (circleX) {
+                const cx = x0 + 2.5 * S;
+                const cy = y0 + 2.5 * S;
+                svg += `<circle class="ring-pulse" cx="${cx}" cy="${cy}" r="25" fill="none" stroke="#ea580c" stroke-width="4"/>`;
+            }
+
+            return `<div id="geo-box" class="anim geo-card"><svg width="315" height="250" viewBox="10 10 315 240">${svg}</svg></div>`;
+        }
+
+        // --- FLUXO DE PASSOS DIDÁTICOS (QUESTÃO 8 - OBMEP NÍVEL 2) ---
+        const stepsData = [
+            { // 0: Tela Inicial
+                text: "Pronto para começar? Use as setas do teclado (➔) para avançar os passos da resolução.",
+                html: `<div class="row" style="height: 100%; display: flex; align-items: center;">
+                        <span class="anim" style="font-size: 5.5rem; color: #ec4899; filter: drop-shadow(0 0 15px rgba(236,72,153,0.5));">▶</span>
+                      </div>`
+            },
+            { // 1: Quadriculado inicial (Figura 1)
+                text: "Começamos com o quadriculado 3 × 3 preenchido com 1 em todas as casas (Figura 1). Vamos escolher blocos 2 × 2 para alcançar os números da Figura 2:",
+                html: `<div class="board-3col">
+                        ${makeRefPanel({ focus: null })}
+                        ${makeMainGridSVG({
+                            values: [1,1,1, 1,1,1, 1,1,1],
+                            colors: ['#1e293b','#1e293b','#1e293b', '#1e293b','#1e293b','#1e293b', '#1e293b','#1e293b','#1e293b']
+                        })}
+                        <div class="calc-panel">
+                            <div class="calc-header">Regra do Jogo</div>
+                            <div style="font-size:1.22rem; color:#fbcfe8; text-align:center; line-height:1.45;">
+                                Cada operação multiplica <strong>4 casas</strong> que compartilham um mesmo <strong>vértice</strong> pelo mesmo número.
+                            </div>
+                        </div>
+                      </div>`
+            },
+            { // 2: Prévia Bloco Superior Direito (x3) para obter o 3
+                text: "Olhando para o 3 no canto superior direito da Figura 2, ele só pertence ao bloco 2 × 2 superior direito. Para ir de 1 até 3, multiplicamos esse bloco por 3 (×3):",
+                html: `<div class="board-3col">
+                        ${makeRefPanel({ focus: '3' })}
+                        ${makeMainGridSVG({
+                            values: [1,1,1, 1,1,1, 1,1,1],
+                            colors: ['#1e293b','#1e293b','#1e293b', '#1e293b','#1e293b','#1e293b', '#1e293b','#1e293b','#1e293b'],
+                            block: 'TR',
+                            multLabel: '×3'
+                        })}
+                        <div class="calc-panel">
+                            <div class="calc-header">1º Passo: Canto Sup. Direito</div>
+                            <div class="op-list slide-up">
+                                <div>Alvo: <span class="c-red">3</span></div>
+                                <div>1 × <span class="c-red">3</span> = <span class="c-red">3</span></div>
+                            </div>
+                        </div>
+                      </div>`
+            },
+            { // 3: Execução do x3
+                text: "Multiplicando por 3 os quatro quadradinhos do vértice vermelho, cada um deles passa a valer 3:",
+                html: `<div class="board-3col">
+                        ${makeRefPanel({ focus: '3', doneRed: true })}
+                        ${makeMainGridSVG({
+                            values: [1,3,3, 1,3,3, 1,1,1],
+                            colors: ['#1e293b','#dc2626','#dc2626', '#1e293b','#dc2626','#dc2626', '#1e293b','#1e293b','#1e293b'],
+                            popCells: [1,2,4,5],
+                            block: 'TR',
+                            multLabel: '×3'
+                        })}
+                        <div class="calc-panel">
+                            <div class="calc-header">1º Passo Concluído</div>
+                            <div class="op-list">
+                                <div>1 × <span class="c-red">3</span> = <span class="c-red">3</span></div>
+                                <div style="font-size:1.15rem; color:#86efac;">✔ Casa superior direita = 3!</div>
+                            </div>
+                        </div>
+                      </div>`
+            },
+            { // 4: Prévia Bloco Superior Esquerdo (x15) para obter o 15
+                text: "Agora olhamos para o 15 à esquerda da Figura 2: obtemos 15 multiplicando o bloco 2 × 2 superior esquerdo por 15 (×15). Mesmo que o fator 15 fosse dividido com o bloco inferior esquerdo, o centro ainda seria multiplicado por 15!",
+                html: `<div class="board-3col">
+                        ${makeRefPanel({ focus: '15', doneRed: true })}
+                        ${makeMainGridSVG({
+                            values: [1,3,3, 1,3,3, 1,1,1],
+                            colors: ['#1e293b','#dc2626','#dc2626', '#1e293b','#dc2626','#dc2626', '#1e293b','#1e293b','#1e293b'],
+                            block: 'TL',
+                            multLabel: '×15'
+                        })}
+                        <div class="calc-panel">
+                            <div class="calc-header">2º Passo: Meio Esquerdo</div>
+                            <div class="op-list slide-up">
+                                <div>Alvo: <span class="c-grn">15</span></div>
+                                <div>1 × <span class="c-grn">15</span> = <span class="c-grn">15</span></div>
+                                <div>3 × <span class="c-grn">15</span> = <span class="c-grn">45</span></div>
+                            </div>
+                        </div>
+                      </div>`
+            },
+            { // 5: Execução do x15
+                text: "Multiplicando por 15 os quatro quadradinhos do vértice verde (1 × 15 = 15 e 3 × 15 = 45), o centro passa a valer 45:",
+                html: `<div class="board-3col">
+                        ${makeRefPanel({ focus: '15', doneRed: true, doneGrn: true })}
+                        ${makeMainGridSVG({
+                            values: [15,45,3, 15,45,3, 1,1,1],
+                            colors: ['#16a34a','#16a34a','#dc2626', '#16a34a','#16a34a','#dc2626', '#1e293b','#1e293b','#1e293b'],
+                            popCells: [0,1,3,4],
+                            block: 'TL',
+                            multLabel: '×15'
+                        })}
+                        <div class="calc-panel">
+                            <div class="calc-header">2º Passo Concluído</div>
+                            <div class="op-list">
+                                <div>1 × <span class="c-grn">15</span> = <span class="c-grn">15</span></div>
+                                <div>3 × <span class="c-grn">15</span> = <span class="c-grn">45</span></div>
+                                <div style="font-size:1.1rem; color:#fde047;">Centro agora vale 45!</div>
+                            </div>
+                        </div>
+                      </div>`
+            },
+            { // 6: Prévia Bloco Inferior Direito (x?) -> Equação 45 x ? = 2025
+                text: "Falta chegar ao 2025 no centro! O centro faz parte do bloco 2 × 2 inferior direito. Como já temos 45 no centro, montamos a equação 45 × ? = 2025:",
+                html: `<div class="board-3col">
+                        ${makeRefPanel({ focus: '2025', doneRed: true, doneGrn: true })}
+                        ${makeMainGridSVG({
+                            values: [15,45,3, 15,45,3, 1,1,1],
+                            colors: ['#1e293b','#1e293b','#1e293b', '#1e293b','#16a34a','#1e293b', '#1e293b','#1e293b','#1e293b'],
+                            block: 'BR',
+                            multLabel: '×?'
+                        })}
+                        <div class="calc-panel">
+                            <div class="calc-header">3º Passo: Descobrir o fator (?)</div>
+                            <div class="eq-step slide-up">
+                                <span class="c-grn">45</span> × <span class="c-pur">?</span> = <span class="c-pur">2025</span>
+                            </div>
+                        </div>
+                      </div>`
+            },
+            { // 7: Equação dividindo por 45
+                text: "Para descobrir o valor de ?, dividimos os dois lados da igualdade por 45:",
+                html: `<div class="board-3col">
+                        ${makeRefPanel({ focus: '2025', doneRed: true, doneGrn: true })}
+                        ${makeMainGridSVG({
+                            values: [15,45,3, 15,45,3, 1,1,1],
+                            colors: ['#1e293b','#1e293b','#1e293b', '#1e293b','#16a34a','#1e293b', '#1e293b','#1e293b','#1e293b'],
+                            block: 'BR',
+                            multLabel: '×?'
+                        })}
+                        <div class="calc-panel">
+                            <div class="calc-header">Resolvendo a Equação</div>
+                            <div class="eq-step dimmed">
+                                <span class="c-grn">45</span> × <span class="c-pur">?</span> = <span class="c-pur">2025</span>
+                            </div>
+                            <div class="eq-step slide-up">
+                                <span class="eq-div-badge">÷45</span>
+                                <span class="c-grn">45</span> × <span class="c-pur">?</span> = <span class="c-pur">2025</span>
+                                <span class="eq-div-badge">÷45</span>
+                            </div>
+                        </div>
+                      </div>`
+            },
+            { // 8: Simplificação 1 x ? = 45
+                text: "Como 45 ÷ 45 = 1 e 2025 ÷ 45 = 45, obtemos 1 × ? = 45:",
+                html: `<div class="board-3col">
+                        ${makeRefPanel({ focus: '2025', doneRed: true, doneGrn: true })}
+                        ${makeMainGridSVG({
+                            values: [15,45,3, 15,45,3, 1,1,1],
+                            colors: ['#1e293b','#1e293b','#1e293b', '#1e293b','#16a34a','#1e293b', '#1e293b','#1e293b','#1e293b'],
+                            block: 'BR',
+                            multLabel: '×?'
+                        })}
+                        <div class="calc-panel">
+                            <div class="calc-header">Resolvendo a Equação</div>
+                            <div class="eq-step dimmed">
+                                <span class="c-grn">45</span> × <span class="c-pur">?</span> = <span class="c-pur">2025</span>
+                            </div>
+                            <div class="eq-step dimmed">
+                                <span class="eq-div-badge">÷45</span>
+                                <span class="c-grn">45</span> × <span class="c-pur">?</span> = <span class="c-pur">2025</span>
+                                <span class="eq-div-badge">÷45</span>
+                            </div>
+                            <div class="eq-step slide-up">
+                                <span class="c-grn">1</span> × <span class="c-pur">?</span> = <span class="c-pur">45</span>
+                            </div>
+                        </div>
+                      </div>`
+            },
+            { // 9: Resultado ? = 45 -> Multiplicador x45 no bloco BR
+                text: "Logo, ? = 45! Ou seja, o bloco 2 × 2 inferior direito foi multiplicado por 45 (×45):",
+                html: `<div class="board-3col">
+                        ${makeRefPanel({ focus: '2025', doneRed: true, doneGrn: true, donePur: true })}
+                        ${makeMainGridSVG({
+                            values: [15,45,3, 15,45,3, 1,1,1],
+                            colors: ['#1e293b','#1e293b','#1e293b', '#1e293b','#16a34a','#1e293b', '#1e293b','#1e293b','#1e293b'],
+                            block: 'BR',
+                            multLabel: '×45'
+                        })}
+                        <div class="calc-panel">
+                            <div class="calc-header">Fator Encontrado!</div>
+                            <div class="eq-step dimmed">
+                                <span class="c-grn">1</span> × <span class="c-pur">?</span> = <span class="c-pur">45</span>
+                            </div>
+                            <div class="eq-step slide-up" style="font-size:2rem;">
+                                <span class="c-pur">? = 45</span>
+                            </div>
+                            <div style="font-size:1.1rem; color:#e9d5ff;">Multiplicamos o bloco roxo por 45!</div>
+                        </div>
+                      </div>`
+            },
+            { // 10: Execução do x45 no bloco inferior direito
+                text: "Multiplicando por 45 os quatro números do bloco roxo (45 × 45 = 2025, 3 × 45 = 135 e 1 × 45 = 45), descobrimos o valor no canto inferior direito!",
+                html: `<div class="board-3col">
+                        ${makeRefPanel({ focus: 'x', doneRed: true, doneGrn: true, donePur: true })}
+                        ${makeMainGridSVG({
+                            values: [15,45,3, 15,2025,135, 1,45,45],
+                            colors: ['#1e293b','#1e293b','#1e293b', '#1e293b','#9333ea','#9333ea', '#1e293b','#9333ea','#ea580c'],
+                            popCells: [4,5,7,8],
+                            block: 'BR',
+                            multLabel: '×45',
+                            circleX: true
+                        })}
+                        <div class="calc-panel">
+                            <div class="calc-header">Multiplicando por 45</div>
+                            <div class="op-list slide-up" style="font-size:1.25rem;">
+                                <div>45 × <span class="c-pur">45</span> = <span class="c-pur">2025</span></div>
+                                <div>3 × <span class="c-pur">45</span> = <span class="c-pur">135</span></div>
+                                <div>1 × <span class="c-pur">45</span> = <span class="c-ora">45</span></div>
+                            </div>
+                        </div>
+                      </div>`
+            },
+            { // 11: Conclusão Final -> x = 45 (Alternativa E)
+                text: "Comparando com a Figura 2, o número no canto inferior direito é x = 45! Alternativa (E)!",
+                html: `<div class="board-3col">
+                        ${makeRefPanel({ focus: 'x', doneRed: true, doneGrn: true, donePur: true })}
+                        ${makeMainGridSVG({
+                            values: [15,45,3, 15,2025,135, 1,45,45],
+                            colors: ['#1e293b','#1e293b','#1e293b', '#1e293b','#9333ea','#9333ea', '#1e293b','#9333ea','#ea580c'],
+                            circleX: true
+                        })}
+                        <div class="calc-panel" style="border-color:#22c55e; box-shadow: 0 0 22px rgba(34,197,94,0.38);">
+                            <div class="calc-header">Resultado Final</div>
+                            <div class="slide-up" style="font-size:2.9rem; font-weight:900; color:#34d399; text-shadow: 0 0 16px rgba(52,211,153,0.6);">
+                                x = 45
+                            </div>
+                            <div class="ans-pill slide-up">Alternativa (E)</div>
+                        </div>
+                      </div>`
+            }
+        ];
+
+        let currentStep = 0;
+        let isAnimating = false;
+        let audioCtx;
+
+        function initAudio() { if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }
+        
+        function playTone(freq, type, duration, vol) {
+            if (!audioCtx) return;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + duration);
+        }
+
+        function playPopSound() { initAudio(); playTone(600, 'sine', 0.1, 0.1); setTimeout(() => playTone(900, 'sine', 0.15, 0.05), 50); }
+        function playBackSound() { initAudio(); playTone(400, 'sine', 0.1, 0.05); }
+        function playSuccessSound() {
+            initAudio();
+            playTone(440, 'triangle', 0.1, 0.1);
+            setTimeout(() => playTone(554, 'triangle', 0.1, 0.1), 100);
+            setTimeout(() => playTone(659, 'triangle', 0.1, 0.1), 200);
+            setTimeout(() => playTone(880, 'triangle', 0.5, 0.15), 300);
+        }
+
+        function createConfetti() {
+            const colors = ['#ec4899', '#f472b6', '#fde047', '#22c55e', '#c084fc'];
+            for (let i = 0; i < 60; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.left = Math.random() * 100 + 'vw';
+                confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.animation = `fall ${Math.random() * 2 + 1.5}s linear forwards`;
+                document.body.appendChild(confetti);
+                setTimeout(() => confetti.remove(), 3500);
+            }
+        }
+
+        const progressContainer = document.getElementById('progress-bar');
+        stepsData.forEach((_, i) => {
+            const dot = document.createElement('div');
+            dot.className = `dot ${i === 0 ? 'active' : ''}`;
+            progressContainer.appendChild(dot);
+        });
+
+        // Motor de Renderização dos Passos
+        function renderStep(idx, goingForward) {
+            if (isAnimating) return;
+            isAnimating = true;
+            
+            const board = document.getElementById('board');
+            const exp = document.getElementById('explanation');
+            const data = stepsData[idx];
+
+            exp.textContent = data.text;
+            exp.style.opacity = '1';
+
+            board.innerHTML = data.html;
+
+            document.querySelectorAll('.dot').forEach((dot, i) => {
+                dot.className = `dot ${i === idx ? 'active' : ''}`;
+            });
+
+            // Resposta correta: (E) 45
+            if (idx === stepsData.length - 1) {
+                document.getElementById('optE').classList.add('correct');
+            } else {
+                document.getElementById('optE').classList.remove('correct');
+            }
+
+            if (goingForward) {
+                if (idx === stepsData.length - 1) {
+                    setTimeout(() => { playSuccessSound(); createConfetti(); }, 350);
+                } else {
+                    playPopSound();
+                }
+            } else {
+                playBackSound();
+            }
+
+            setTimeout(() => { isAnimating = false; }, 550);
+        }
+
+        // Navegação
+        function nextStep() {
+            if (currentStep < stepsData.length - 1) {
+                clearCanvas();
+                currentStep++;
+                renderStep(currentStep, true);
+            }
+        }
+
+        function prevStep() {
+            if (currentStep > 0) {
+                clearCanvas();
+                currentStep--;
+                renderStep(currentStep, false);
+            }
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (['ArrowRight', 'ArrowDown', ' '].includes(e.key)) {
+                e.preventDefault();
+                nextStep();
+            } else if (['ArrowLeft', 'ArrowUp'].includes(e.key)) {
+                e.preventDefault();
+                prevStep();
+            }
+        });
+
+        let touchStartX = 0;
+        document.addEventListener('touchstart', e => { touchStartX = e.changedTouches[0].screenX; }, {passive: true});
+        document.addEventListener('touchend', e => {
+            let touchEndX = e.changedTouches[0].screenX;
+            if (touchEndX < touchStartX - 50) nextStep();
+            if (touchEndX > touchStartX + 50) prevStep();
+        }, {passive: true});
+
+        document.addEventListener("DOMContentLoaded", () => {
+            document.getElementById('board').innerHTML = stepsData[0].html;
+            document.getElementById('explanation').textContent = stepsData[0].text;
+        });
+
+    </script>
+</body>
+</html>
